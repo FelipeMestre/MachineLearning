@@ -259,47 +259,75 @@
         <article class="feature">
           <div data-reveal>
             <h3>A dog breed recognizer</h3>
-            <p class="project__lede">Give it a photo of a dog and it names one of 120 breeds. It is Xception, pretrained on ImageNet and frozen, with a new classifier on top that learned from about ten photos per breed.</p>
+            <p class="project__lede">Give it a photo of a dog and it names one of 120 breeds. It is TinyViT, a compact vision transformer pretrained on ImageNet, fine-tuned end to end on Stanford Dogs and small enough to run in your browser.</p>
             <dl class="facts">
               <div><dt>Breeds in Stanford Dogs</dt><dd>120</dd></div>
-              <div><dt>Training photos, 10% of the split</dt><dd>1,200</dd></div>
-              <div><dt>Parameters trained, of 21.1 million</dt><dd>245,880</dd></div>
-              <div><dt>Validation accuracy after 10 epochs</dt><dd>79.6%</dd></div>
+              <div><dt>Training photos, 90 per breed</dt><dd>10,800</dd></div>
+              <div><dt>Test accuracy, 8,580 official photos</dt><dd>87.2%</dd></div>
+              <div><dt>Right breed among its five guesses</dt><dd>99.0%</dd></div>
             </dl>
             <a class="repo-link" href="https://github.com/FelipeMestre/MachineLearning/tree/main/computer-vision/cnn-stanford-dogs-transfer-learning">computer-vision/cnn-stanford-dogs-transfer-learning</a>
           </div>
           <figure class="chart" data-reveal>
             <p class="chart__title" id="dogs-chart-title">Validation accuracy by epoch</p>
             <ul class="chart__legend" role="list">
-              <li><i class="chart__key" aria-hidden="true"></i>No augmentation</li>
-              <li><i class="chart__key chart__key--b" aria-hidden="true"></i>With augmentation</li>
+              <li><i class="chart__key" aria-hidden="true"></i>TinyViT-11M, 10.6 million parameters</li>
+              <li><i class="chart__key chart__key--b" aria-hidden="true"></i>TinyViT-5M, 5.1 million parameters</li>
             </ul>
-            <div class="chart__frame" tabindex="0" role="group" aria-labelledby="dogs-chart-title" aria-describedby="dogs-chart-help" data-chart='{"xLabel":"Epoch","x":[1,2,3,4,5,6,7,8,9,10],"series":[{"name":"No augmentation","values":[70.94,77.22,79.89,79.39,79.22,79.17,79.72,79.22,79.06,79.61]},{"name":"With augmentation","values":[47.89,59.5,63,66.28,65.33,65.06,66.94,66.72,66.56,66.17]}]}'>
-              <div class="chart__y" aria-hidden="true"><span style="top:0.00%">100%</span><span style="top:25.00%">75</span><span style="top:50.00%">50</span><span style="top:75.00%">25</span><span style="top:100.00%">0</span></div>
+            <div class="chart__frame" tabindex="0" role="group" aria-labelledby="dogs-chart-title" aria-describedby="dogs-chart-help" data-chart='{"xLabel":"Epoch","x":[1,2,3,4,5,6,7,8,9,10,11,12],"series":[{"name":"TinyViT-11M","values":[55.2,76.8,82.3,84.4,85.3,85.8,85.8,86.2,85.8,85.9,86.0,86.2]},{"name":"TinyViT-5M","values":[63.7,78.0,81.5,82.5,82.4,83.7,83.6,83.8,84.2,84.2,84.7,84.6]}]}'>
+              <div class="chart__y" aria-hidden="true"><span style="top:0%">100%</span><span style="top:20%">90</span><span style="top:40%">80</span><span style="top:60%">70</span><span style="top:80%">60</span><span style="top:100%">50</span></div>
               <div class="chart__plot">
                 <svg viewBox="0 0 900 400" preserveAspectRatio="none" aria-hidden="true">
-                  <g class="chart__grid"><line x1="0" x2="900" y1="0.0" y2="0.0"/><line x1="0" x2="900" y1="100.0" y2="100.0"/><line x1="0" x2="900" y1="200.0" y2="200.0"/><line x1="0" x2="900" y1="300.0" y2="300.0"/><line x1="0" x2="900" y1="400.0" y2="400.0"/></g>
-                  <polyline class="chart__line chart__line--b" points="0.0,208.4 100.0,162.0 200.0,148.0 300.0,134.9 400.0,138.7 500.0,139.8 600.0,132.2 700.0,133.1 800.0,133.8 900.0,135.3"/>
-                  <polyline class="chart__line" points="0.0,116.2 100.0,91.1 200.0,80.4 300.0,82.4 400.0,83.1 500.0,83.3 600.0,81.1 700.0,83.1 800.0,83.8 900.0,81.6"/>
+                  <g class="chart__grid"><line x1="0" x2="900" y1="0" y2="0"/><line x1="0" x2="900" y1="80" y2="80"/><line x1="0" x2="900" y1="160" y2="160"/><line x1="0" x2="900" y1="240" y2="240"/><line x1="0" x2="900" y1="320" y2="320"/><line x1="0" x2="900" y1="400" y2="400"/></g>
+                  <polyline class="chart__line chart__line--b" points="0.0,290.4 81.8,176.0 163.6,148.0 245.5,140.0 327.3,140.8 409.1,130.4 490.9,131.2 572.7,129.6 654.5,126.4 736.4,126.4 818.2,122.4 900.0,123.2"/>
+                  <polyline class="chart__line" points="0.0,358.4 81.8,185.6 163.6,141.6 245.5,124.8 327.3,117.6 409.1,113.6 490.9,113.6 572.7,110.4 654.5,113.6 736.4,112.8 818.2,112.0 900.0,110.4"/>
                 </svg>
-                <span class="chart__dot chart__dot--b" style="top:33.83%"></span>
-                <span class="chart__dot" style="top:20.39%"></span>
+                <span class="chart__dot chart__dot--b" style="top:30.80%"></span>
+                <span class="chart__dot" style="top:27.60%"></span>
                 <span class="chart__cross" hidden></span>
                 <div class="chart__tip" role="status" hidden></div>
               </div>
-              <div class="chart__ends" aria-hidden="true"><span style="top:20.39%">79.6%</span><span style="top:33.83%">66.2%</span></div>
-              <div class="chart__x" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+              <div class="chart__ends" aria-hidden="true"><span style="top:25.10%">86.2%</span><span style="top:33.30%">84.6%</span></div>
+              <div class="chart__x" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span><span>11</span><span>12</span></div>
             </div>
-            <p class="sr-only" id="dogs-chart-help">Line chart with two series over ten epochs. With the chart focused, the left and right arrow keys read each epoch.</p>
-            <figcaption>Accuracy on 1,800 held-out photos, read from the notebook’s training log. Adding flips, small rotations and contrast changes made the frozen network learn more slowly: after the same ten epochs it was at 66.2%, against 79.6% without them.</figcaption>
+            <p class="sr-only" id="dogs-chart-help">Line chart with two series over twelve epochs. With the chart focused, the left and right arrow keys read each epoch.</p>
+            <figcaption>Accuracy on 1,200 photos held out from training, ten per breed; the axis starts at 50%. The larger model is the one on this page: on the official test photos it scores 87.2%, against 85.1% for the smaller one. ImageNet, which both were pretrained on, shares photos with Stanford Dogs, so these numbers flatter any ImageNet model.</figcaption>
             <details class="chart__data">
               <summary>Show the numbers</summary>
               <table>
-                <thead><tr><th scope="col">Epoch</th><th scope="col">No augmentation</th><th scope="col">With augmentation</th></tr></thead>
-                <tbody><tr><th scope="row">1</th><td>70.9%</td><td>47.9%</td></tr><tr><th scope="row">2</th><td>77.2%</td><td>59.5%</td></tr><tr><th scope="row">3</th><td>79.9%</td><td>63.0%</td></tr><tr><th scope="row">4</th><td>79.4%</td><td>66.3%</td></tr><tr><th scope="row">5</th><td>79.2%</td><td>65.3%</td></tr><tr><th scope="row">6</th><td>79.2%</td><td>65.1%</td></tr><tr><th scope="row">7</th><td>79.7%</td><td>66.9%</td></tr><tr><th scope="row">8</th><td>79.2%</td><td>66.7%</td></tr><tr><th scope="row">9</th><td>79.1%</td><td>66.6%</td></tr><tr><th scope="row">10</th><td>79.6%</td><td>66.2%</td></tr></tbody>
+                <thead><tr><th scope="col">Epoch</th><th scope="col">TinyViT-11M</th><th scope="col">TinyViT-5M</th></tr></thead>
+                <tbody><tr><th scope="row">1</th><td>55.2%</td><td>63.7%</td></tr><tr><th scope="row">2</th><td>76.8%</td><td>78.0%</td></tr><tr><th scope="row">3</th><td>82.3%</td><td>81.5%</td></tr><tr><th scope="row">4</th><td>84.4%</td><td>82.5%</td></tr><tr><th scope="row">5</th><td>85.3%</td><td>82.4%</td></tr><tr><th scope="row">6</th><td>85.8%</td><td>83.7%</td></tr><tr><th scope="row">7</th><td>85.8%</td><td>83.6%</td></tr><tr><th scope="row">8</th><td>86.2%</td><td>83.8%</td></tr><tr><th scope="row">9</th><td>85.8%</td><td>84.2%</td></tr><tr><th scope="row">10</th><td>85.9%</td><td>84.2%</td></tr><tr><th scope="row">11</th><td>86.0%</td><td>84.7%</td></tr><tr><th scope="row">12</th><td>86.2%</td><td>84.6%</td></tr></tbody>
               </table>
             </details>
           </figure>
+          <div class="tryit" id="dogs-demo" data-ground="ink" data-state="idle" data-reveal>
+            <div class="tryit__ask">
+              <p class="tryit__kicker">Live model, running on your device</p>
+              <h4>Show it a dog.</h4>
+              <p>Pick a photo and the network reads it right here in your browser. Nothing is uploaded. The first photo downloads the model, <span id="dogs-size">about 43 MB</span>. It only knows dogs: anything else still gets a breed.</p>
+            </div>
+            <button class="drop" type="button" id="dogs-pick">
+              <img id="dogs-preview" alt="" width="448" height="448" hidden>
+              <span class="drop__idle">
+                <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <b>Choose a dog photo</b>
+                <small>or drop one here</small>
+              </span>
+              <span class="drop__again">Choose another photo</span>
+              <span class="drop__scan" aria-hidden="true"></span>
+              <span class="drop__corners" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            </button>
+            <input type="file" id="dogs-file" accept="image/*" hidden>
+            <div class="tryit__read">
+              <p class="tryit__status" id="dogs-status" role="status">Waiting for a photo.</p>
+              <div class="tryit__bar" aria-hidden="true"><i id="dogs-bar"></i></div>
+              <div class="verdict" id="dogs-out" hidden>
+                <p class="verdict__label" id="dogs-label">Most likely</p>
+                <p class="verdict__breed"><span id="dogs-top"></span> <b id="dogs-share"></b></p>
+                <ol class="meters" id="dogs-results" aria-label="The five most likely breeds"></ol>
+              </div>
+            </div>
+          </div>
         </article>
 
         <div class="registry" id="registry">
@@ -323,7 +351,7 @@
               <tr data-area="scratch"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/neural-networks-from-scratch/transformer">Transformer for piano accompaniment</a></th><td>From scratch</td><td>TensorFlow, Keras</td></tr>
               <tr data-area="scratch"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/neural-networks-from-scratch/neural-network-class">Neural network class</a></th><td>From scratch</td><td>NumPy, TensorFlow</td></tr>
               <tr data-area="scratch"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/neural-networks-from-scratch/convolutional-neural-network-class">Convolutional network class, LeNet</a></th><td>From scratch</td><td>NumPy, TensorFlow</td></tr>
-              <tr data-area="vision"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/computer-vision/cnn-stanford-dogs-transfer-learning">Dog breed recognizer, Stanford Dogs</a></th><td>Computer vision</td><td>TensorFlow</td></tr>
+              <tr data-area="vision"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/computer-vision/cnn-stanford-dogs-transfer-learning">Dog breed recognizer, Stanford Dogs</a></th><td>Computer vision</td><td>PyTorch</td></tr>
               <tr data-area="vision"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/computer-vision/neural-style-transfer-vgg19">Neural style transfer with VGG19</a></th><td>Computer vision</td><td>TensorFlow</td></tr>
               <tr data-area="generative"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/generative-models/dcgan-image-generation">Image generation with a DCGAN</a></th><td>Generative</td><td>TensorFlow</td></tr>
               <tr data-area="generative"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/generative-models/denoising-autoencoder-cifar10">Denoising autoencoder on CIFAR-10</a></th><td>Generative</td><td>TensorFlow</td></tr>
