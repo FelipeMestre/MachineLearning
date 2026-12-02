@@ -257,6 +257,10 @@ button { font: inherit; color: inherit; }
 .project, .feature { display: grid; gap: 2rem 5rem; padding-block: clamp(2rem, 5vw, 3.5rem); border-block-start: 1px solid var(--line); }
 .project h3, .feature h3 { font-size: clamp(2rem, 4.2vw, 3.25rem); font-stretch: 75%; font-weight: 700; line-height: 1; letter-spacing: -0.015em; text-wrap: balance; }
 .project__lede { margin-block-start: 1rem; max-inline-size: 33rem; text-wrap: pretty; }
+.project__links { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin-block-start: 1.5rem; }
+.project__links .repo-link { margin-block-start: 0; }
+.project__login { margin-block-start: 1rem; max-inline-size: 33rem; font-size: 0.875rem; line-height: 1.5; color: var(--text-muted); text-wrap: pretty; }
+.project__login code { font-family: var(--mono); color: var(--text); overflow-wrap: anywhere; user-select: all; }
 .repo-link { display: inline-flex; align-items: center; min-block-size: 2.75rem; margin-block-start: 0.75rem; font-family: var(--mono); font-size: 0.875rem; font-weight: 500; overflow-wrap: anywhere; }
 .spec > div { display: grid; grid-template-columns: 7rem minmax(0, 1fr); gap: 1rem; padding-block: 0.875rem; border-block-end: 1px solid var(--line); }
 .spec > div:first-child { padding-block-start: 0; }
