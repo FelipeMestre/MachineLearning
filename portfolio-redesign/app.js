@@ -116,6 +116,117 @@
     });
   }
 
+  /* ---- dog breed recognizer: the ONNX model runs here, the photo goes nowhere */
+  const ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
+  function dogs() {
+    const demo = $('#dogs-demo');
+    if (!demo) return;
+    const pick = $('#dogs-pick'), file = $('#dogs-file'), status = $('#dogs-status'), bar = $('#dogs-bar');
+    const out = $('#dogs-out'), preview = $('#dogs-preview'), list = $('#dogs-results');
+    const percent = share => share < 0.001 ? 'under 0.1%' : (share * 100).toFixed(1) + '%';
+    const painted = () => new Promise(done => requestAnimationFrame(() => setTimeout(done)));
+    const progress = share => { bar.style.transform = 'scaleX(' + share + ')'; };
+    let loading = null;
+
+    async function download(url) {                           // fetched by hand so the bar shows real bytes
+      const response = await fetch(url);
+      if (!response.ok) throw new TypeError('model not found');
+      const total = +response.headers.get('Content-Length'), reader = response.body.getReader(), parts = [];
+      let got = 0;
+      for (;;) {
+        const { done, value } = await reader.read();
+        if (done) break;
+        parts.push(value); got += value.length;
+        const mb = (got / 1e6).toFixed(0);
+        status.textContent = total ? 'Downloading the model, ' + mb + ' of ' + (total / 1e6).toFixed(0) + ' MB' : 'Downloading the model, ' + mb + ' MB';
+        if (total) progress(Math.min(1, got / total) * 0.9);
+      }
+      const bytes = new Uint8Array(got);
+      parts.reduce((at, part) => (bytes.set(part, at), at + part.length), 0);
+      return bytes;
+    }
+    const load = () => loading || (loading = (async () => {
+      const [ort, meta, bytes] = await Promise.all([import(ORT + 'ort.wasm.min.mjs'), fetch('assets/dogs/breeds.json').then(r => r.json()), download('assets/dogs/model.onnx')]);
+      status.textContent = 'Starting the model';
+      await painted();
+      ort.env.wasm.wasmPaths = ORT;
+      ort.env.wasm.numThreads = 1;                           // threads need cross-origin isolation, which a static host lacks
+      const session = await ort.InferenceSession.create(bytes, { executionProviders: ['wasm'] });
+      return { ort, meta, session };
+    })().catch(err => { loading = null; throw err; }));
+
+    async function pixels(blob, size) {                      // shorter side to `size`, centre crop: what the model was tested with
+      const photo = await createImageBitmap(blob, { imageOrientation: 'from-image' });
+      const side = Math.min(photo.width, photo.height), canvas = document.createElement('canvas');
+      canvas.width = canvas.height = size;
+      const ctx = canvas.getContext('2d', { willReadFrequently: true });
+      ctx.imageSmoothingQuality = 'high';
+      ctx.drawImage(photo, (photo.width - side) / 2, (photo.height - side) / 2, side, side, 0, 0, size, size);
+      const rgba = ctx.getImageData(0, 0, size, size).data, n = size * size, chw = new Float32Array(3 * n);
+      for (let i = 0; i < n; i++) { chw[i] = rgba[i * 4] / 255; chw[n + i] = rgba[i * 4 + 1] / 255; chw[2 * n + i] = rgba[i * 4 + 2] / 255; }
+      return chw;
+    }
+    async function classify(blob) {
+      const input = await pixels(blob, 224).catch(() => { throw new Error('not an image'); });
+      const { ort, meta, session } = await load();
+      progress(0.95);
+      status.textContent = 'Reading the photo';
+      await painted();
+      const scores = (await session.run({ pixels: new ort.Tensor('float32', input, [1, 3, meta.input_size, meta.input_size]) })).probabilities.data;
+      return Array.from(scores, (share, i) => ({ breed: meta.breeds[i], share })).sort((a, b) => b.share - a.share).slice(0, 5);
+    }
+    window.__dogs = classify;                                // handy in the console: await __dogs(blob)
+
+    async function read(blob) {
+      if (!blob || pick.disabled) return;
+      pick.disabled = true;
+      out.hidden = true;
+      progress(0);
+      URL.revokeObjectURL(preview.src);
+      preview.src = URL.createObjectURL(blob);
+      preview.hidden = false;
+      demo.dataset.state = 'busy';
+      status.textContent = loading ? 'Reading the photo' : 'Downloading the model';
+      const started = performance.now();
+      try {
+        const top = await classify(blob);
+        // a second photo takes a tenth of a second: hold the scan long enough to be seen
+        await new Promise(done => setTimeout(done, reduced ? 0 : Math.max(0, 900 - (performance.now() - started))));
+        $('#dogs-label').textContent = top[0].share < 0.5 ? 'Not sure. Best guess' : 'Most likely';
+        $('#dogs-top').textContent = top[0].breed;
+        $('#dogs-share').textContent = percent(top[0].share);
+        list.textContent = '';
+        top.forEach((row, i) => {
+          const li = document.createElement('li'), name = document.createElement('span'), share = document.createElement('b'), meter = document.createElement('i');
+          name.textContent = row.breed;
+          share.textContent = percent(row.share);
+          li.style.setProperty('--i', i);
+          meter.style.setProperty('--share', (row.share * 100).toFixed(1) + '%');
+          li.append(name, share, meter); list.append(li);
+        });
+        out.hidden = false;
+        demo.dataset.state = 'done';
+        status.textContent = 'Done: ' + top[0].breed + ', ' + percent(top[0].share) + '.';
+      } catch (err) {
+        if (err.message === 'not an image') preview.hidden = true;
+        demo.dataset.state = preview.hidden ? 'idle' : 'error';
+        status.textContent = err.message === 'not an image'
+          ? 'The browser could not read that file as an image. Try a JPEG or PNG photo.'
+          : 'The model could not be downloaded. Check the connection and choose the photo again.';
+      }
+      pick.disabled = false;
+    }
+
+    pick.addEventListener('click', () => file.click());
+    file.addEventListener('change', () => {
+      read(file.files[0]);
+      file.value = '';                                       // choosing the same photo again still fires a change
+    });
+    ['dragenter', 'dragover'].forEach(type => pick.addEventListener(type, e => { e.preventDefault(); pick.dataset.over = ''; }));
+    ['dragleave', 'drop'].forEach(type => pick.addEventListener(type, e => { e.preventDefault(); delete pick.dataset.over; }));
+    pick.addEventListener('drop', e => read(e.dataTransfer.files[0]));
+  }
+
   /* ---- motion: GSAP reveals and one smooth-scroll engine ---------------- */
   function motion() {
     const gsap = window.gsap, ScrollTrigger = window.ScrollTrigger;
@@ -338,7 +449,7 @@
     wide.addEventListener('change', () => view.resize());
   }
 
-  nav(); copyEmail(); registry(); charts();
+  nav(); copyEmail(); registry(); charts(); dogs();
   try { motion(); } catch (err) { root.classList.remove('motion'); }
   system();
 })();
