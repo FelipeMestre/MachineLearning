@@ -1,0 +1,419 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Felipe Mestre, AI full-stack software engineer</title>
+  <meta name="description" content="Felipe Mestre is a full-stack software engineer in Montevideo, Uruguay. Since 2021 he has built scalable SaaS applications, AI-powered products and data-intensive systems.">
+  <meta name="theme-color" content="#131d18">
+  <script>
+    (function (d) {
+      d.classList.add('js');
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      d.classList.add('motion');                 // content waits for its reveal only while the motion layer is alive
+      setTimeout(function () { if (!window.__motion) d.classList.remove('motion'); }, 3000);
+    })(document.documentElement);
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=Chivo+Mono:wght@300..700&amp;display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body data-ground="ink">
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="site-header" id="site-header" data-ground="ink">
+    <a class="brand" href="#top">Felipe Mestre</a>
+    <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
+    <nav class="site-nav" id="site-nav" aria-label="Primary">
+      <ul role="list">
+        <li><a href="#projects">My projects</a></li>
+        <li><a href="#experience">My experience</a></li>
+        <li><a href="#machine-learning">Machine learning</a></li>
+        <li><a href="#about">About</a></li>
+        <li><a class="site-nav__contact" href="#contact">Get in touch</a></li>
+      </ul>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top" data-ground="ink" aria-labelledby="hero-title">
+      <div class="hero__lead">
+        <div class="hero__copy" id="hero-copy">
+          <h1 class="hero__title" id="hero-title">
+            <span class="hero__who" data-reveal>Felipe Mestre, AI full-stack software engineer</span>
+            <span class="hero__claim display" data-split>Built to scale.</span>
+          </h1>
+          <p class="hero__sub" data-reveal>Since 2021 I have built scalable SaaS applications, AI-powered products and data-intensive systems, end to end. The system on this page is a live simulation of that kind of architecture, running in your browser.</p>
+          <div class="hero__actions" data-reveal>
+            <a class="button button--primary" href="#contact">Get in touch</a>
+            <a class="text-link" href="#projects">See my projects</a>
+          </div>
+          <p class="hero__proof" data-reveal>Montevideo, Uruguay. Five years in production at Inzol Consulting and HoneyJar. Two full systems, a Transformer built layer by layer and 35 notebooks, public on GitHub.</p>
+        </div>
+
+        <section class="inspect" id="inspect" role="dialog" aria-modal="true" aria-labelledby="inspect-title" aria-describedby="inspect-body" hidden>
+          <h2 class="inspect__title display" id="inspect-title"></h2>
+          <p class="inspect__body" id="inspect-body"></p>
+          <dl class="inspect__stats" id="inspect-stats"></dl>
+          <p class="inspect__real" id="inspect-real"></p>
+          <p class="inspect__hint">Drag to turn it, scroll or pinch to zoom. The arrow keys and plus or minus do the same.</p>
+          <button class="button button--quiet" type="button" id="inspect-close">Put it back</button>
+        </section>
+      </div>
+
+      <div class="hero__stage">
+        <div class="stage" id="stage">
+          <svg class="plan" viewBox="-420.6 -213.4 850.2 499.8" role="img" aria-label="Plan of the system. Requests come in from the internet, pass a firewall and a load balancer, and fan out to as many as eight API replicas. The replicas call four services (auth, catalog, orders and chat), which read from a cache and two read replicas and write to a primary database. Slow work goes to a job queue; up to four workers pull from it and call an external model API."><g fill="none" stroke="#52625a" stroke-dasharray="6 5"><polygon points="-166.6,-188.2 417.7,62.1 175.7,274.4 -408.6,24.1"/><polygon points="-9.0,-107.5 41.5,-85.9 -117.3,53.4 -167.8,31.8"/><polygon points="84.7,172.9 203.7,223.9 181.1,243.8 62.0,192.8"/></g><g fill="none" stroke="#3d4c44"><polygon points="-5.9,-99.6 28.4,-84.9 12.0,-70.6 -22.3,-85.2"/><polygon points="-24.8,-83.0 9.5,-68.4 -6.9,-54.0 -41.2,-68.7"/><polygon points="-43.7,-66.4 -9.4,-51.8 -25.8,-37.4 -60.1,-52.1"/><polygon points="-62.6,-49.9 -28.3,-35.2 -44.7,-20.8 -79.0,-35.5"/><polygon points="-81.5,-33.3 -47.2,-18.6 -63.6,-4.2 -97.9,-18.9"/><polygon points="-100.4,-16.7 -66.1,-2.0 -82.5,12.4 -116.8,-2.3"/><polygon points="-119.3,-0.1 -85.1,14.6 -101.4,28.9 -135.7,14.3"/><polygon points="-138.2,16.5 -104.0,31.2 -120.3,45.5 -154.6,30.8"/><polygon points="86.1,177.6 109.5,187.6 93.1,202.0 69.7,192.0"/><polygon points="114.9,190.0 138.4,200.0 122.0,214.4 98.6,204.3"/><polygon points="143.8,202.3 167.2,212.4 150.9,226.7 127.4,216.7"/><polygon points="172.6,214.7 196.1,224.7 179.7,239.1 156.3,229.1"/></g><g fill="none" stroke="#f8f0e3" stroke-opacity=".5" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"><polyline points="-276.9,-201.4 -212.9,-174.0 -210.5,-172.8 -209.0,-171.5 -208.2,-170.1 -208.2,-168.7 -208.9,-167.1 -210.4,-165.5 -261.5,-120.7"/><polyline points="-333.6,-151.6 -261.5,-120.7"/><polyline points="-390.3,-101.9 -326.3,-74.5 -323.7,-73.5 -321.2,-73.1 -318.8,-73.1 -316.6,-73.6 -314.5,-74.5 -312.5,-76.0 -261.5,-120.7"/><polyline points="-261.5,-120.7 -230.8,-107.6"/><polyline points="-202.0,-95.2 -171.3,-82.1"/><polyline points="-135.2,-66.6 -108.2,-55.1"/><polyline points="-42.0,-113.1 -60.9,-96.5"/><polyline points="-60.9,-96.5 -79.8,-79.9"/><polyline points="-79.8,-79.9 -98.7,-63.3"/><polyline points="-98.7,-63.3 -108.2,-55.1"/><polyline points="-108.2,-55.1 -117.6,-46.8"/><polyline points="-117.6,-46.8 -136.6,-30.2"/><polyline points="-136.6,-30.2 -155.5,-13.6"/><polyline points="-155.5,-13.6 -174.4,3.0"/><polyline points="-42.0,-113.1 -12.3,-100.3"/><polyline points="18.4,-87.2 57.2,-70.6"/><polyline points="-60.9,-96.5 -31.2,-83.8"/><polyline points="-0.5,-70.6 38.2,-54.0"/><polyline points="-79.8,-79.9 -50.1,-67.2"/><polyline points="-19.4,-54.0 19.3,-37.4"/><polyline points="-98.7,-63.3 -69.0,-50.6"/><polyline points="-38.3,-37.5 0.4,-20.8"/><polyline points="-117.6,-46.8 -87.9,-34.0"/><polyline points="-57.2,-20.9 -18.5,-4.3"/><polyline points="-136.6,-30.2 -106.8,-17.4"/><polyline points="-76.1,-4.3 -37.4,12.3"/><polyline points="-155.5,-13.6 -125.7,-0.8"/><polyline points="-95.0,12.3 -56.3,28.9"/><polyline points="-174.4,3.0 -144.6,15.7"/><polyline points="-114.0,28.9 -75.2,45.5"/><polyline points="57.2,-70.6 47.7,-62.3"/><polyline points="47.7,-62.3 38.2,-54.0"/><polyline points="38.2,-54.0 19.3,-37.4"/><polyline points="19.3,-37.4 9.9,-29.1"/><polyline points="9.9,-29.1 0.4,-20.8"/><polyline points="0.4,-20.8 -18.5,-4.3"/><polyline points="-18.5,-4.3 -27.9,4.0"/><polyline points="-27.9,4.0 -37.4,12.3"/><polyline points="-37.4,12.3 -56.3,28.9"/><polyline points="-56.3,28.9 -65.7,37.2"/><polyline points="-65.7,37.2 -75.2,45.5"/><polyline points="47.7,-62.3 89.2,-44.5"/><polyline points="114.4,-33.7 155.9,-15.9"/><polyline points="9.9,-29.1 51.4,-11.4"/><polyline points="76.6,-0.5 118.1,17.2"/><polyline points="-27.9,4.0 13.6,21.8"/><polyline points="38.8,32.6 80.3,50.4"/><polyline points="-65.7,37.2 -24.3,55.0"/><polyline points="1.0,65.8 42.5,83.6"/><polyline points="155.9,-15.9 137.0,0.6"/><polyline points="137.0,0.6 118.1,17.2"/><polyline points="118.1,17.2 99.2,33.8"/><polyline points="99.2,33.8 80.3,50.4"/><polyline points="80.3,50.4 61.4,67.0"/><polyline points="61.4,67.0 42.5,83.6"/><polyline points="42.5,83.6 23.6,100.1"/><polyline points="137.0,0.6 174.0,16.5"/><polyline points="99.2,33.8 136.1,49.7"/><polyline points="61.4,67.0 98.3,82.8"/><polyline points="23.6,100.1 60.5,116.0"/><polyline points="93.9,130.3 107.4,136.1 110.0,137.0 112.5,137.5 114.9,137.4 117.1,137.0 119.2,136.0 121.2,134.6 153.3,106.4"/><polyline points="153.3,106.4 131.7,97.1"/><polyline points="153.3,106.4 185.5,78.2 187.0,76.6 187.7,75.0 187.7,73.6 186.9,72.2 185.3,70.9 183.0,69.7 169.5,63.9"/><polyline points="23.6,100.1 -13.0,132.2 -14.0,133.3 -14.5,134.3 -14.5,135.3 -13.9,136.2 -12.9,137.0 -11.4,137.8 -6.0,140.2"/><polyline points="65.7,133.8 57.5,141.0"/><polyline points="57.5,141.0 109.8,163.4"/><polyline points="109.8,163.4 138.6,175.8"/><polyline points="138.6,175.8 167.5,188.2"/><polyline points="167.5,188.2 196.3,200.5"/><polyline points="48.1,163.3 56.3,166.8 58.6,168.0 60.1,169.3 60.9,170.7 61.0,172.1 60.2,173.7 58.7,175.3 49.9,183.0 48.4,184.6 47.6,186.2 47.7,187.6 48.4,189.0 50.0,190.3 52.3,191.5 69.5,198.8"/><polyline points="69.5,198.8 98.3,211.2"/><polyline points="98.3,211.2 127.2,223.5"/><polyline points="127.2,223.5 156.0,235.9"/><polyline points="96.6,175.0 109.8,163.4"/><polyline points="69.5,198.8 82.7,187.2"/><polyline points="125.4,187.4 138.6,175.8"/><polyline points="98.3,211.2 111.5,199.6"/><polyline points="154.3,199.8 167.5,188.2"/><polyline points="127.2,223.5 140.4,211.9"/><polyline points="183.1,212.1 196.3,200.5"/><polyline points="156.0,235.9 169.2,224.3"/><polyline points="196.3,200.5 254.0,225.2"/></g><g fill="none" stroke="#f8f0e3" stroke-width="2"><ellipse cx="-276.9" cy="-201.4" rx="4" ry="8"/><ellipse cx="-333.6" cy="-151.6" rx="4" ry="8"/><ellipse cx="-390.3" cy="-101.9" rx="4" ry="8"/></g><g stroke="#1f2b25" stroke-linejoin="round"><polygon points="-253.5,-79.0 -224.6,-66.6 -224.6,-69.8 -253.5,-82.1" fill="#b9b1a6"/><polygon points="-179.3,-106.4 -224.6,-66.6 -224.6,-69.8 -179.3,-109.6" fill="#7d7972"/><polygon points="-208.1,-121.9 -179.3,-109.6 -224.6,-69.8 -253.5,-82.1" fill="#f8f0e3"/><polygon points="-243.6,-77.9 -234.6,-74.0 -234.6,-110.9 -243.6,-114.7" fill="#b9b1a6"/><polygon points="-189.2,-113.8 -234.6,-74.0 -234.6,-110.9 -189.2,-150.7" fill="#7d7972"/><polygon points="-198.2,-154.5 -189.2,-150.7 -234.6,-110.9 -243.6,-114.7" fill="#f8f0e3"/><path d="M-175.3,-83.9 L-175.3,-65.7 A22.0,13.5 0 0 0 -131.3,-65.7 L-131.3,-83.9Z" fill="#b9b1a6"/><ellipse cx="-153.3" cy="-83.9" rx="22.0" ry="13.5" fill="#f8f0e3"/><polygon points="-75.9,-35.8 -45.3,-22.7 -45.3,-38.3 -75.9,-51.5" fill="#b9b1a6"/><polygon points="-31.4,-34.8 -45.3,-22.7 -45.3,-38.3 -31.4,-50.5" fill="#7d7972"/><polygon points="-62.1,-63.6 -31.4,-50.5 -45.3,-38.3 -75.9,-51.5" fill="#f8f0e3"/><polygon points="83.5,-30.9 90.7,-27.8 90.7,-42.0 83.5,-45.1" fill="#b9b1a6"/><polygon points="102.1,-37.7 90.7,-27.8 90.7,-42.0 102.1,-52.0" fill="#7d7972"/><polygon points="94.8,-55.1 102.1,-52.0 90.7,-42.0 83.5,-45.1" fill="#f8f0e3"/><polygon points="85.7,-23.4 103.7,-15.6 103.7,-38.2 85.7,-45.9" fill="#b9b1a6"/><polygon points="125.1,-34.4 103.7,-15.6 103.7,-38.2 125.1,-57.0" fill="#7d7972"/><polygon points="107.1,-64.7 125.1,-57.0 103.7,-38.2 85.7,-45.9" fill="#f8f0e3"/><polygon points="-94.8,-19.2 -64.2,-6.1 -64.2,-21.7 -94.8,-34.9" fill="#b9b1a6"/><polygon points="-50.3,-18.3 -64.2,-6.1 -64.2,-21.7 -50.3,-33.9" fill="#7d7972"/><polygon points="-81.0,-47.0 -50.3,-33.9 -64.2,-21.7 -94.8,-34.9" fill="#f8f0e3"/><polygon points="45.7,2.3 52.9,5.4 52.9,-8.9 45.7,-12.0" fill="#b9b1a6"/><polygon points="64.2,-4.6 52.9,5.4 52.9,-8.9 64.2,-18.8" fill="#7d7972"/><polygon points="57.0,-21.9 64.2,-18.8 52.9,-8.9 45.7,-12.0" fill="#f8f0e3"/><polygon points="47.9,9.8 65.9,17.5 65.9,-5.1 47.9,-12.8" fill="#b9b1a6"/><polygon points="87.3,-1.3 65.9,17.5 65.9,-5.1 87.3,-23.8" fill="#7d7972"/><polygon points="69.3,-31.6 87.3,-23.8 65.9,-5.1 47.9,-12.8" fill="#f8f0e3"/><polygon points="163.9,34.0 198.1,48.7 198.1,32.7 163.9,18.0" fill="#b9b1a6"/><polygon points="218.3,31.0 198.1,48.7 198.1,32.7 218.3,15.0" fill="#7d7972"/><polygon points="184.0,0.3 218.3,15.0 198.1,32.7 163.9,18.0" fill="#f8f0e3"/><polygon points="7.9,35.5 15.1,38.6 15.1,24.3 7.9,21.2" fill="#b9b1a6"/><polygon points="26.4,28.6 15.1,38.6 15.1,24.3 26.4,14.4" fill="#7d7972"/><polygon points="19.2,11.3 26.4,14.4 15.1,24.3 7.9,21.2" fill="#f8f0e3"/><polygon points="10.1,43.0 28.1,50.7 28.1,28.1 10.1,20.4" fill="#b9b1a6"/><polygon points="49.5,31.9 28.1,50.7 28.1,28.1 49.5,9.3" fill="#7d7972"/><polygon points="31.5,1.6 49.5,9.3 28.1,28.1 10.1,20.4" fill="#f8f0e3"/><path d="M132.8,44.8 L132.8,65.7 A20.5,12.5 0 0 0 173.7,65.7 L173.7,44.8Z" fill="#b9b1a6"/><ellipse cx="153.3" cy="44.8" rx="20.5" ry="12.5" fill="#f8f0e3"/><polygon points="-29.9,68.6 -22.7,71.7 -22.7,57.5 -29.9,54.4" fill="#b9b1a6"/><polygon points="-11.4,61.8 -22.7,71.7 -22.7,57.5 -11.4,47.5" fill="#7d7972"/><polygon points="-18.6,44.4 -11.4,47.5 -22.7,57.5 -29.9,54.4" fill="#f8f0e3"/><polygon points="-27.8,76.1 -9.7,83.9 -9.7,61.3 -27.8,53.6" fill="#b9b1a6"/><polygon points="11.7,65.1 -9.7,83.9 -9.7,61.3 11.7,42.5" fill="#7d7972"/><polygon points="-6.3,34.8 11.7,42.5 -9.7,61.3 -27.8,53.6" fill="#f8f0e3"/><path d="M95.0,78.0 L95.0,98.8 A20.5,12.5 0 0 0 135.9,98.8 L135.9,78.0Z" fill="#b9b1a6"/><ellipse cx="115.5" cy="78.0" rx="20.5" ry="12.5" fill="#f8f0e3"/><path d="M57.2,101.4 L57.2,132.0 A20.5,12.5 0 0 0 98.1,132.0 L98.1,101.4Z" fill="#b9b1a6"/><ellipse cx="77.7" cy="101.4" rx="20.5" ry="12.5" fill="#f8f0e3"/><polygon points="-13.5,155.5 40.6,178.7 40.6,163.0 -13.5,139.8" fill="#b9b1a6"/><polygon points="55.7,165.4 40.6,178.7 40.6,163.0 55.7,149.8" fill="#7d7972"/><polygon points="1.6,126.6 55.7,149.8 40.6,163.0 -13.5,139.8" fill="#f8f0e3"/><polygon points="72.8,191.6 92.6,200.1 92.6,178.4 72.8,169.9" fill="#b9b1a6"/><polygon points="106.5,188.0 92.6,200.1 92.6,178.4 106.5,166.2" fill="#7d7972"/><polygon points="86.6,157.7 106.5,166.2 92.6,178.4 72.8,169.9" fill="#f8f0e3"/><polygon points="244.0,242.8 272.8,255.1 272.8,239.5 244.0,227.1" fill="#26332c"/><polygon points="293.0,237.5 272.8,255.1 272.8,239.5 293.0,221.8" fill="#1b2620"/><polygon points="264.1,209.4 293.0,221.8 272.8,239.5 244.0,227.1" fill="#2c3932"/><polygon points="256.2,225.8 270.6,232.0 270.6,218.1 256.2,211.9" fill="#26332c"/><polygon points="280.7,223.1 270.6,232.0 270.6,218.1 280.7,209.2" fill="#1b2620"/><polygon points="266.3,203.1 280.7,209.2 270.6,218.1 256.2,211.9" fill="#2c3932"/></g><g fill="#97aaa0" stroke="#131d18" stroke-width="4" stroke-linejoin="round" paint-order="stroke" font-family="'Chivo Mono',ui-monospace,monospace" font-size="11" letter-spacing=".7" text-anchor="middle"><text x="-333.6" y="-165.5">INTERNET</text><text x="-216.4" y="-141.4">FIREWALL</text><text x="-153.3" y="-95.2">LOAD BALANCER</text><text x="18.8" y="-123.2">API REPLICAS</text><text x="101.8" y="-61.7">AUTH</text><text x="64.0" y="-28.5">CATALOG</text><text x="26.2" y="4.6">ORDERS</text><text x="-11.6" y="37.8">CHAT</text><text x="191.1" y="6.4">CACHE</text><text x="153.3" y="35.3">READ REPLICAS</text><text x="77.7" y="92.0">PRIMARY DATABASE</text><text x="21.1" y="136.1">JOB QUEUE</text><text x="132.9" y="175.3">WORKERS</text><text x="268.5" y="200.1">MODEL API</text></g></svg>
+          <canvas id="system" aria-hidden="true"></canvas>
+        </div>
+        <div class="sys-labels" id="labels">
+          <span class="sys-label sys-label--note" data-node="in1" data-at="-18.5,1.35,0">Internet</span>
+          <button class="sys-label" type="button" data-node="waf"><span class="sys-label__name">Firewall</span><span class="sys-label__stat"></span></button>
+          <button class="sys-label" type="button" data-node="lb"><span class="sys-label__name">Load balancer</span><span class="sys-label__stat"></span></button>
+          <button class="sys-label" type="button" data-node="api3 api4 api2 api5 api1 api6 api0 api7" data-at="-3.5,1.3,-6.6"><span class="sys-label__name">API replicas</span><span class="sys-label__stat"></span></button>
+          <button class="sys-label" type="button" data-node="auth" data-align="end"><span class="sys-label__name">Auth</span><span class="sys-label__stat"></span></button>
+          <button class="sys-label" type="button" data-node="catalog" data-align="end"><span class="sys-label__name">Catalog</span><span class="sys-label__stat"></span></button>
+          <button class="sys-label" type="button" data-node="orders" data-align="end"><span class="sys-label__name">Orders</span><span class="sys-label__stat"></span></button>
+          <button class="sys-label" type="button" data-node="chat" data-align="end"><span class="sys-label__name">Chat</span><span class="sys-label__stat"></span></button>
+          <button class="sys-label" type="button" data-node="cache" data-align="start" data-at="9.3,1.2,-3"><span class="sys-label__name">Cache</span><span class="sys-label__stat"></span></button>
+          <button class="sys-label" type="button" data-node="pgr1 pgr2" data-align="start" data-at="9.3,1.45,0"><span class="sys-label__name">Read replicas</span><span class="sys-label__stat"></span></button>
+          <button class="sys-label" type="button" data-node="pg" data-align="start" data-at="9.3,2,6"><span class="sys-label__name">Primary database</span><span class="sys-label__stat"></span></button>
+          <button class="sys-label" type="button" data-node="queue"><span class="sys-label__name">Job queue</span><span class="sys-label__stat"></span></button>
+          <button class="sys-label" type="button" data-node="worker0 worker1 worker2 worker3" data-at="13.8,1.9,9.2"><span class="sys-label__name">Workers</span><span class="sys-label__stat"></span></button>
+          <button class="sys-label" type="button" data-node="llm"><span class="sys-label__name">Model API</span><span class="sys-label__stat"></span></button>
+        </div>
+        <p class="hero__static">The live model needs WebGL, which is not available here. This is its plan.</p>
+      </div>
+
+      <div class="hero__controls" id="controls" role="group" aria-label="Simulation controls">
+        <button class="button button--quiet button--small" type="button" id="btn-spike">Send a traffic spike</button>
+        <button class="button button--quiet button--small" type="button" id="btn-kill">Kill a replica</button>
+        <button class="button button--quiet button--small" type="button" id="btn-pause">Pause</button>
+      </div>
+
+      <div class="console" id="console" role="group" aria-label="Simulation readings">
+        <div class="console__guide">
+          <ul class="key" role="list">
+            <li><i class="key__mark" aria-hidden="true"></i>Request</li>
+            <li><i class="key__mark key__mark--res" aria-hidden="true"></i>Response</li>
+            <li><i class="key__mark key__mark--err" aria-hidden="true"></i>Blocked or failed</li>
+            <li><i class="key__mark key__mark--evt" aria-hidden="true"></i>Queued job</li>
+          </ul>
+          <p class="hero__hint">Move over the model to lean it. Pick any part to lift it out and turn it.</p>
+        </div>
+        <dl class="stats">
+          <div class="stat">
+            <dt>Requests per second</dt>
+            <dd><span id="m-rps">0.0</span>
+              <svg class="spark" id="spark" viewBox="0 0 72 22" aria-hidden="true"><polyline points=""/><circle r="2.5" cx="-9" cy="-9"/></svg></dd>
+          </div>
+          <div class="stat"><dt>p95 latency</dt><dd><span id="m-p95">0</span><span class="stat__unit">ms</span></dd></div>
+          <div class="stat">
+            <dt>API replicas</dt>
+            <dd><span id="m-api">2</span><span class="stat__unit">of 8</span>
+              <span class="slots" id="slots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span></dd>
+          </div>
+          <div class="stat"><dt>Workers</dt><dd><span id="m-workers">1</span><span class="stat__unit">of 4</span></dd></div>
+          <div class="stat"><dt>Jobs queued</dt><dd id="m-queue">0</dd></div>
+          <div class="stat"><dt>Blocked</dt><dd id="m-blocked">0</dd></div>
+          <div class="stat"><dt>Failed</dt><dd id="m-failed">0</dd></div>
+        </dl>
+        <ol class="log" id="log" role="list" aria-label="Latest events"></ol>
+      </div>
+    </section>
+
+    <section class="band" data-ground="ink" aria-labelledby="band-title">
+      <div class="wrap band__grid">
+        <div>
+          <h2 class="band__title display" id="band-title" data-split>It is not a video.</h2>
+          <p class="band__text" data-reveal>The model above is a discrete-event simulation: about 570 lines of JavaScript with their own tests, drawn by three.js. Requests arrive at random, pass the firewall and the load balancer, and hold an API replica until every service and database behind it has answered. Nothing is scripted, so no two visits look the same.</p>
+        </div>
+        <dl class="rules" data-reveal>
+          <div><dt>Scale out</dt><dd>when replicas run above 72% busy for 0.8 seconds</dd></div>
+          <div><dt>Scale in</dt><dd>below 36% for 4 seconds, one replica at a time, after it has drained</dd></div>
+          <div><dt>Health check</dt><dd>a dead replica leaves the rotation after 1 second</dd></div>
+          <div><dt>Cache</dt><dd>answers four in five catalog reads; the rest go to a read replica</dd></div>
+          <div><dt>Slow work</dt><dd>a model call takes 1.1 to 2 seconds, so it runs in a worker behind the queue</dd></div>
+          <div><dt>Latency</dt><dd>is model time: one second of travel reads as 60 ms</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section class="section" id="projects" data-ground="paper" aria-labelledby="projects-title">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 class="display" id="projects-title" data-split>My projects</h2>
+          <p data-reveal>Two systems I designed end to end. Both are public, with the architecture written down next to the code.</p>
+        </header>
+
+        <article class="project">
+          <div data-reveal>
+            <h3>World Cup AI Scout</h3>
+            <p class="project__lede">A chat app that answers questions about the FIFA World Cup 2026. A language model decides which analytics tools to call, and the app keeps that slow work away from the request. The queue, the workers and the model API in the model above are this design.</p>
+            <a class="repo-link" href="https://github.com/FelipeMestre/FIFA-World-Cup-Ai-Agent">github.com/FelipeMestre/FIFA-World-Cup-Ai-Agent</a>
+          </div>
+          <dl class="spec" data-reveal>
+            <div><dt>Frontend</dt><dd>Next.js 16, with route handlers as a backend for the frontend</dd></div>
+            <div><dt>API</dt><dd>FastAPI</dd></div>
+            <div><dt>Async work</dt><dd>An Arq worker runs the model calls; results reach the browser through Redis Streams</dd></div>
+            <div><dt>Data</dt><dd>Postgres 16 and Redis 7 for the job queue, streams, cache and flags</dd></div>
+            <div><dt>Model</dt><dd>OpenRouter</dd></div>
+            <div><dt>Scaling</dt><dd>Horizontal: add FastAPI replicas or workers</dd></div>
+          </dl>
+        </article>
+
+        <article class="project">
+          <div data-reveal>
+            <h3>OpenBank</h3>
+            <p class="project__lede">A banking simulation built around its non-functional requirements. Accounts, transfers, multi-currency and credit cards run on a streaming core, and the test suite does not need a broker to pass.</p>
+            <a class="repo-link" href="https://github.com/FelipeMestre/Banking-System">github.com/FelipeMestre/Banking-System</a>
+          </div>
+          <dl class="spec" data-reveal>
+            <div><dt>Streaming</dt><dd>Kafka in KRaft mode, with 9 consumers</dd></div>
+            <div><dt>Processing</dt><dd>Two PyFlink jobs: account service and card service</dd></div>
+            <div><dt>Gateway</dt><dd>FastAPI, laid out by domain</dd></div>
+            <div><dt>Data</dt><dd>Postgres, plus Redis as cache and status registry</dd></div>
+            <div><dt>Batch</dt><dd>Statement close</dd></div>
+            <div><dt>Tests</dt><dd>46 backend and 10 frontend</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="experience" data-ground="ink" aria-labelledby="experience-title">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 class="display" id="experience-title" data-split>My experience</h2>
+          <p data-reveal>Five years of production software at two companies: platforms for industrial clients at Inzol Consulting, then generative AI products at HoneyJar.</p>
+        </header>
+
+        <article class="project">
+          <div data-reveal>
+            <p class="project__when">May – August 2026</p>
+            <h3>HoneyJar</h3>
+            <p class="project__lede">AI full-stack software engineer. I built end-to-end SaaS features powered by generative AI: onboarding, reporting and conversational AI experiences.</p>
+          </div>
+          <dl class="spec" data-reveal>
+            <div><dt>Product</dt><dd>Secure API contracts, role-aware workflows, persistent state and reliable workspace provisioning behind each experience</dd></div>
+            <div><dt>LLM tools</dt><dd>Tool ecosystems for chat, onboarding, reporting and asset editing: structured context retrieval, source-aware document changes, workflow routing and transactional persistence</dd></div>
+            <div><dt>Caching</dt><dd>Granular Anthropic prompt caching for multi-turn agent workflows, which significantly reduced repeated context processing while keeping prompt, tool and conversation prefixes stable</dd></div>
+            <div><dt>Observability</dt><dd>LLM performance made visible: cache utilization, latency, tool execution rounds and request payload metrics</dd></div>
+            <div><dt>Reports</dt><dd>Rich-text report generation and editing with ProseMirror, with source provenance, deduplicated references and manual URL support</dd></div>
+            <div><dt>Voice</dt><dd>Voice-agent interactions with text-to-playback synchronization and development metrics</dd></div>
+            <div><dt>Practices</dt><dd>Clear service boundaries, type safety, automated testing, feature flags and observability</dd></div>
+            <div><dt>Stack</dt><dd>React, Next.js, Node.js, TypeScript, PostgreSQL, Redis, background jobs</dd></div>
+          </dl>
+        </article>
+
+        <article class="project">
+          <div data-reveal>
+            <p class="project__when">June 2021 – April 2026</p>
+            <h3>Inzol Consulting</h3>
+            <p class="project__lede">Full-stack software engineer and tech lead. I led the design and development of full-stack web applications for industrial clients, digitalizing their business processes and improving operational efficiency.</p>
+          </div>
+          <dl class="spec" data-reveal>
+            <div><dt>Backend</dt><dd>Scalable backend services, REST APIs and business workflows in .NET, Python and relational databases</dd></div>
+            <div><dt>Platforms</dt><dd>Web applications and internal platforms, working closely with stakeholders to turn business requirements into reliable software</dd></div>
+            <div><dt>Cloud</dt><dd>Cloud-native applications and deployment pipelines on AWS, for secure and scalable production environments</dd></div>
+            <div><dt>Integrations</dt><dd>Third-party services and enterprise systems, while optimizing application performance and reliability</dd></div>
+            <div><dt>Leadership</dt><dd>Mentored developers through technical guidance, code reviews and architecture discussions, and contributed to engineering standards and delivery planning</dd></div>
+            <div><dt>AI</dt><dd>AI and automation initiatives, including early experiments with TensorFlow and AI agents</dd></div>
+            <div><dt>Stack</dt><dd>.NET, Python, relational databases, AWS</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="machine-learning" data-ground="paper-raised" aria-labelledby="ml-title">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 class="display" id="ml-title" data-split>Machine learning</h2>
+          <p data-reveal>35 notebooks across 23 topics: a 2021 course worked end to end, then deep learning research in 2025. The repository is organised by technique, so you can go straight to the one you care about.</p>
+        </header>
+
+        <article class="feature">
+          <div data-reveal>
+            <h3>A Transformer, built layer by layer</h3>
+            <p class="project__lede">An encoder–decoder Transformer in Keras that reads a melody and writes the piano part under it. Embeddings, attention blocks, masks, the masked loss and the input pipeline live in plain modules with tests, not in one long notebook cell.</p>
+            <dl class="facts">
+              <div><dt>Songs in POP909</dt><dd>909</dd></div>
+              <div><dt>Train, validation, test (by song)</dt><dd>727 / 90 / 92</dd></div>
+              <div><dt>Training segments</dt><dd>39,111</dd></div>
+              <div><dt>Window, every 4 seconds</dt><dd>16 s</dd></div>
+              <div><dt>Tokens per sequence</dt><dd>1,024</dd></div>
+              <div><dt>Token vocabulary</dt><dd>391</dd></div>
+            </dl>
+            <a class="repo-link" href="https://github.com/FelipeMestre/MachineLearning/tree/main/neural-networks-from-scratch/transformer">neural-networks-from-scratch/transformer</a>
+          </div>
+          <figure class="roll" data-reveal>
+            <p class="roll__label" id="roll-melody">Melody, what the model reads</p>
+            <svg class="roll__plot" viewBox="0 0 1600 84" preserveAspectRatio="none" role="img" aria-describedby="roll-melody" aria-label="Melody: 39 notes between C#4 and A#4"><g class="roll__grid"><line x1="400" x2="400" y1="0" y2="84"/><line x1="800" x2="800" y1="0" y2="84"/><line x1="1200" x2="1200" y1="0" y2="84"/></g><g class="roll__notes"><rect x="6" y="21.0" width="15" height="6.4"><title>G#4 at 0.06 s</title></rect><rect x="39" y="7.0" width="6" height="6.4"><title>A#4 at 0.39 s</title></rect><rect x="56" y="21.0" width="16" height="6.4"><title>G#4 at 0.56 s</title></rect><rect x="139" y="21.0" width="15" height="6.4"><title>G#4 at 1.39 s</title></rect><rect x="172" y="7.0" width="6" height="6.4"><title>A#4 at 1.72 s</title></rect><rect x="189" y="21.0" width="12" height="6.4"><title>G#4 at 1.89 s</title></rect><rect x="222" y="42.0" width="10" height="6.4"><title>F4 at 2.22 s</title></rect><rect x="256" y="35.0" width="85" height="6.4"><title>F#4 at 2.56 s</title></rect><rect x="372" y="70.0" width="7" height="6.4"><title>C#4 at 3.72 s</title></rect><rect x="389" y="56.0" width="5" height="6.4"><title>D#4 at 3.89 s</title></rect><rect x="406" y="35.0" width="8" height="6.4"><title>F#4 at 4.06 s</title></rect><rect x="439" y="7.0" width="6" height="6.4"><title>A#4 at 4.39 s</title></rect><rect x="456" y="21.0" width="10" height="6.4"><title>G#4 at 4.56 s</title></rect><rect x="489" y="35.0" width="8" height="6.4"><title>F#4 at 4.89 s</title></rect><rect x="539" y="21.0" width="13" height="6.4"><title>G#4 at 5.39 s</title></rect><rect x="572" y="7.0" width="6" height="6.4"><title>A#4 at 5.72 s</title></rect><rect x="589" y="21.0" width="11" height="6.4"><title>G#4 at 5.89 s</title></rect><rect x="622" y="35.0" width="14" height="6.4"><title>F#4 at 6.22 s</title></rect><rect x="672" y="35.0" width="105" height="6.4"><title>F#4 at 6.72 s</title></rect><rect x="872" y="70.0" width="8" height="6.4"><title>C#4 at 8.72 s</title></rect><rect x="889" y="56.0" width="4" height="6.4"><title>D#4 at 8.89 s</title></rect><rect x="906" y="35.0" width="5" height="6.4"><title>F#4 at 9.06 s</title></rect><rect x="922" y="21.0" width="6" height="6.4"><title>G#4 at 9.22 s</title></rect><rect x="939" y="7.0" width="9" height="6.4"><title>A#4 at 9.39 s</title></rect><rect x="972" y="35.0" width="19" height="6.4"><title>F#4 at 9.72 s</title></rect><rect x="1006" y="56.0" width="22" height="6.4"><title>D#4 at 10.06 s</title></rect><rect x="1039" y="21.0" width="97" height="6.4"><title>G#4 at 10.39 s</title></rect><rect x="1206" y="21.0" width="21" height="6.4"><title>G#4 at 12.06 s</title></rect><rect x="1239" y="42.0" width="17" height="6.4"><title>F4 at 12.39 s</title></rect><rect x="1272" y="70.0" width="17" height="6.4"><title>C#4 at 12.72 s</title></rect><rect x="1306" y="35.0" width="75" height="6.4"><title>F#4 at 13.06 s</title></rect><rect x="1406" y="70.0" width="8" height="6.4"><title>C#4 at 14.06 s</title></rect><rect x="1422" y="56.0" width="5" height="6.4"><title>D#4 at 14.22 s</title></rect><rect x="1439" y="35.0" width="5" height="6.4"><title>F#4 at 14.39 s</title></rect><rect x="1456" y="21.0" width="7" height="6.4"><title>G#4 at 14.56 s</title></rect><rect x="1472" y="7.0" width="8" height="6.4"><title>A#4 at 14.72 s</title></rect><rect x="1506" y="35.0" width="19" height="6.4"><title>F#4 at 15.06 s</title></rect><rect x="1539" y="56.0" width="14" height="6.4"><title>D#4 at 15.39 s</title></rect><rect x="1572" y="21.0" width="26" height="6.4"><title>G#4 at 15.72 s</title></rect></g></svg>
+            <p class="roll__label" id="roll-piano">Piano, what it has to write</p>
+            <svg class="roll__plot" viewBox="0 0 1600 150" preserveAspectRatio="none" role="img" aria-describedby="roll-piano" aria-label="Piano accompaniment: 77 notes between F#2 and G#4"><g class="roll__grid"><line x1="400" x2="400" y1="0" y2="150"/><line x1="800" x2="800" y1="0" y2="150"/><line x1="1200" x2="1200" y1="0" y2="150"/></g><g class="roll__notes"><rect x="6" y="103.4" width="65" height="4.6"><title>C#3 at 0.06 s</title></rect><rect x="22" y="67.2" width="44" height="4.6"><title>G#3 at 0.22 s</title></rect><rect x="39" y="41.4" width="41" height="4.6"><title>C#4 at 0.39 s</title></rect><rect x="56" y="20.7" width="22" height="4.6"><title>F4 at 0.56 s</title></rect><rect x="139" y="119.0" width="70" height="4.6"><title>A#2 at 1.39 s</title></rect><rect x="156" y="82.8" width="47" height="4.6"><title>F3 at 1.56 s</title></rect><rect x="172" y="56.9" width="33" height="4.6"><title>A#3 at 1.72 s</title></rect><rect x="189" y="41.4" width="14" height="4.6"><title>C#4 at 1.89 s</title></rect><rect x="272" y="93.1" width="66" height="4.6"><title>D#3 at 2.72 s</title></rect><rect x="289" y="77.6" width="53" height="4.6"><title>F#3 at 2.89 s</title></rect><rect x="306" y="56.9" width="42" height="4.6"><title>A#3 at 3.06 s</title></rect><rect x="322" y="15.5" width="23" height="4.6"><title>F#4 at 3.22 s</title></rect><rect x="406" y="113.8" width="77" height="4.6"><title>B2 at 4.06 s</title></rect><rect x="422" y="77.6" width="59" height="4.6"><title>F#3 at 4.22 s</title></rect><rect x="439" y="51.7" width="40" height="4.6"><title>B3 at 4.39 s</title></rect><rect x="456" y="31.0" width="21" height="4.6"><title>D#4 at 4.56 s</title></rect><rect x="456" y="15.5" width="23" height="4.6"><title>F#4 at 4.56 s</title></rect><rect x="539" y="103.4" width="75" height="4.6"><title>C#3 at 5.39 s</title></rect><rect x="556" y="67.2" width="54" height="4.6"><title>G#3 at 5.56 s</title></rect><rect x="572" y="41.4" width="36" height="4.6"><title>C#4 at 5.72 s</title></rect><rect x="589" y="20.7" width="16" height="4.6"><title>F4 at 5.89 s</title></rect><rect x="672" y="56.9" width="37" height="4.6"><title>A#3 at 6.72 s</title></rect><rect x="672" y="77.6" width="45" height="4.6"><title>F#3 at 6.72 s</title></rect><rect x="672" y="139.7" width="264" height="4.6"><title>F#2 at 6.72 s</title></rect><rect x="706" y="103.4" width="41" height="4.6"><title>C#3 at 7.06 s</title></rect><rect x="739" y="15.5" width="29" height="4.6"><title>F#4 at 7.39 s</title></rect><rect x="739" y="77.6" width="31" height="4.6"><title>F#3 at 7.39 s</title></rect><rect x="772" y="103.4" width="45" height="4.6"><title>C#3 at 7.72 s</title></rect><rect x="806" y="77.6" width="38" height="4.6"><title>F#3 at 8.06 s</title></rect><rect x="806" y="56.9" width="51" height="4.6"><title>A#3 at 8.06 s</title></rect><rect x="806" y="41.4" width="53" height="4.6"><title>C#4 at 8.06 s</title></rect><rect x="839" y="103.4" width="59" height="4.6"><title>C#3 at 8.39 s</title></rect><rect x="856" y="77.6" width="75" height="4.6"><title>F#3 at 8.56 s</title></rect><rect x="872" y="56.9" width="55" height="4.6"><title>A#3 at 8.72 s</title></rect><rect x="872" y="41.4" width="56" height="4.6"><title>C#4 at 8.72 s</title></rect><rect x="872" y="15.5" width="56" height="4.6"><title>F#4 at 8.72 s</title></rect><rect x="906" y="103.4" width="23" height="4.6"><title>C#3 at 9.06 s</title></rect><rect x="939" y="51.7" width="34" height="4.6"><title>B3 at 9.39 s</title></rect><rect x="939" y="31.0" width="42" height="4.6"><title>D#4 at 9.39 s</title></rect><rect x="939" y="113.8" width="74" height="4.6"><title>B2 at 9.39 s</title></rect><rect x="972" y="77.6" width="45" height="4.6"><title>F#3 at 9.72 s</title></rect><rect x="989" y="51.7" width="26" height="4.6"><title>B3 at 9.89 s</title></rect><rect x="1006" y="15.5" width="19" height="4.6"><title>F#4 at 10.06 s</title></rect><rect x="1039" y="20.7" width="70" height="4.6"><title>F4 at 10.39 s</title></rect><rect x="1039" y="41.4" width="74" height="4.6"><title>C#4 at 10.39 s</title></rect><rect x="1072" y="103.4" width="77" height="4.6"><title>C#3 at 10.72 s</title></rect><rect x="1106" y="67.2" width="38" height="4.6"><title>G#3 at 11.06 s</title></rect><rect x="1139" y="41.4" width="13" height="4.6"><title>C#4 at 11.39 s</title></rect><rect x="1139" y="20.7" width="21" height="4.6"><title>F4 at 11.39 s</title></rect><rect x="1139" y="5.2" width="36" height="4.6"><title>G#4 at 11.39 s</title></rect><rect x="1172" y="41.4" width="8" height="4.6"><title>C#4 at 11.72 s</title></rect><rect x="1206" y="56.9" width="30" height="4.6"><title>A#3 at 12.06 s</title></rect><rect x="1206" y="41.4" width="32" height="4.6"><title>C#4 at 12.06 s</title></rect><rect x="1206" y="119.0" width="88" height="4.6"><title>A#2 at 12.06 s</title></rect><rect x="1239" y="82.8" width="48" height="4.6"><title>F3 at 12.39 s</title></rect><rect x="1256" y="56.9" width="9" height="4.6"><title>A#3 at 12.56 s</title></rect><rect x="1272" y="41.4" width="8" height="4.6"><title>C#4 at 12.72 s</title></rect><rect x="1272" y="56.9" width="12" height="4.6"><title>A#3 at 12.72 s</title></rect><rect x="1272" y="20.7" width="14" height="4.6"><title>F4 at 12.72 s</title></rect><rect x="1306" y="56.9" width="67" height="4.6"><title>A#3 at 13.06 s</title></rect><rect x="1306" y="31.0" width="68" height="4.6"><title>D#4 at 13.06 s</title></rect><rect x="1339" y="93.1" width="100" height="4.6"><title>D#3 at 13.39 s</title></rect><rect x="1372" y="77.6" width="65" height="4.6"><title>F#3 at 13.72 s</title></rect><rect x="1406" y="56.9" width="15" height="4.6"><title>A#3 at 14.06 s</title></rect><rect x="1406" y="31.0" width="34" height="4.6"><title>D#4 at 14.06 s</title></rect><rect x="1406" y="15.5" width="38" height="4.6"><title>F#4 at 14.06 s</title></rect><rect x="1439" y="56.9" width="8" height="4.6"><title>A#3 at 14.39 s</title></rect><rect x="1472" y="51.7" width="34" height="4.6"><title>B3 at 14.72 s</title></rect><rect x="1472" y="31.0" width="35" height="4.6"><title>D#4 at 14.72 s</title></rect><rect x="1472" y="113.8" width="73" height="4.6"><title>B2 at 14.72 s</title></rect><rect x="1506" y="77.6" width="41" height="4.6"><title>F#3 at 15.06 s</title></rect><rect x="1522" y="51.7" width="11" height="4.6"><title>B3 at 15.22 s</title></rect><rect x="1539" y="31.0" width="9" height="4.6"><title>D#4 at 15.39 s</title></rect><rect x="1539" y="51.7" width="11" height="4.6"><title>B3 at 15.39 s</title></rect><rect x="1539" y="15.5" width="13" height="4.6"><title>F#4 at 15.39 s</title></rect><rect x="1572" y="20.7" width="26" height="4.6"><title>F4 at 15.72 s</title></rect><rect x="1572" y="41.4" width="26" height="4.6"><title>C#4 at 15.72 s</title></rect></g></svg>
+            <div class="roll__axis" aria-hidden="true"><span>0 s</span><span>4</span><span>8</span><span>12</span><span>16 s</span></div>
+            <figcaption>One training example: sixteen seconds of POP909 song 001, from 0:36. 39 melody notes go in and 77 piano notes come out, each placed on the 10 ms grid the tokenizer uses. Higher on the page is higher in pitch.</figcaption>
+          </figure>
+        </article>
+
+        <article class="feature">
+          <div data-reveal>
+            <h3>A dog breed recognizer</h3>
+            <p class="project__lede">Give it a photo of a dog and it names one of 120 breeds. It is Xception, pretrained on ImageNet and frozen, with a new classifier on top that learned from about ten photos per breed.</p>
+            <dl class="facts">
+              <div><dt>Breeds in Stanford Dogs</dt><dd>120</dd></div>
+              <div><dt>Training photos, 10% of the split</dt><dd>1,200</dd></div>
+              <div><dt>Parameters trained, of 21.1 million</dt><dd>245,880</dd></div>
+              <div><dt>Validation accuracy after 10 epochs</dt><dd>79.6%</dd></div>
+            </dl>
+            <a class="repo-link" href="https://github.com/FelipeMestre/MachineLearning/tree/main/computer-vision/cnn-stanford-dogs-transfer-learning">computer-vision/cnn-stanford-dogs-transfer-learning</a>
+          </div>
+          <figure class="chart" data-reveal>
+            <p class="chart__title" id="dogs-chart-title">Validation accuracy by epoch</p>
+            <ul class="chart__legend" role="list">
+              <li><i class="chart__key" aria-hidden="true"></i>No augmentation</li>
+              <li><i class="chart__key chart__key--b" aria-hidden="true"></i>With augmentation</li>
+            </ul>
+            <div class="chart__frame" tabindex="0" role="group" aria-labelledby="dogs-chart-title" aria-describedby="dogs-chart-help" data-chart='{"xLabel":"Epoch","x":[1,2,3,4,5,6,7,8,9,10],"series":[{"name":"No augmentation","values":[70.94,77.22,79.89,79.39,79.22,79.17,79.72,79.22,79.06,79.61]},{"name":"With augmentation","values":[47.89,59.5,63,66.28,65.33,65.06,66.94,66.72,66.56,66.17]}]}'>
+              <div class="chart__y" aria-hidden="true"><span style="top:0.00%">100%</span><span style="top:25.00%">75</span><span style="top:50.00%">50</span><span style="top:75.00%">25</span><span style="top:100.00%">0</span></div>
+              <div class="chart__plot">
+                <svg viewBox="0 0 900 400" preserveAspectRatio="none" aria-hidden="true">
+                  <g class="chart__grid"><line x1="0" x2="900" y1="0.0" y2="0.0"/><line x1="0" x2="900" y1="100.0" y2="100.0"/><line x1="0" x2="900" y1="200.0" y2="200.0"/><line x1="0" x2="900" y1="300.0" y2="300.0"/><line x1="0" x2="900" y1="400.0" y2="400.0"/></g>
+                  <polyline class="chart__line chart__line--b" points="0.0,208.4 100.0,162.0 200.0,148.0 300.0,134.9 400.0,138.7 500.0,139.8 600.0,132.2 700.0,133.1 800.0,133.8 900.0,135.3"/>
+                  <polyline class="chart__line" points="0.0,116.2 100.0,91.1 200.0,80.4 300.0,82.4 400.0,83.1 500.0,83.3 600.0,81.1 700.0,83.1 800.0,83.8 900.0,81.6"/>
+                </svg>
+                <span class="chart__dot chart__dot--b" style="top:33.83%"></span>
+                <span class="chart__dot" style="top:20.39%"></span>
+                <span class="chart__cross" hidden></span>
+                <div class="chart__tip" role="status" hidden></div>
+              </div>
+              <div class="chart__ends" aria-hidden="true"><span style="top:20.39%">79.6%</span><span style="top:33.83%">66.2%</span></div>
+              <div class="chart__x" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span><span>10</span></div>
+            </div>
+            <p class="sr-only" id="dogs-chart-help">Line chart with two series over ten epochs. With the chart focused, the left and right arrow keys read each epoch.</p>
+            <figcaption>Accuracy on 1,800 held-out photos, read from the notebook’s training log. Adding flips, small rotations and contrast changes made the frozen network learn more slowly: after the same ten epochs it was at 66.2%, against 79.6% without them.</figcaption>
+            <details class="chart__data">
+              <summary>Show the numbers</summary>
+              <table>
+                <thead><tr><th scope="col">Epoch</th><th scope="col">No augmentation</th><th scope="col">With augmentation</th></tr></thead>
+                <tbody><tr><th scope="row">1</th><td>70.9%</td><td>47.9%</td></tr><tr><th scope="row">2</th><td>77.2%</td><td>59.5%</td></tr><tr><th scope="row">3</th><td>79.9%</td><td>63.0%</td></tr><tr><th scope="row">4</th><td>79.4%</td><td>66.3%</td></tr><tr><th scope="row">5</th><td>79.2%</td><td>65.3%</td></tr><tr><th scope="row">6</th><td>79.2%</td><td>65.1%</td></tr><tr><th scope="row">7</th><td>79.7%</td><td>66.9%</td></tr><tr><th scope="row">8</th><td>79.2%</td><td>66.7%</td></tr><tr><th scope="row">9</th><td>79.1%</td><td>66.6%</td></tr><tr><th scope="row">10</th><td>79.6%</td><td>66.2%</td></tr></tbody>
+              </table>
+            </details>
+          </figure>
+        </article>
+
+        <div class="registry" id="registry">
+          <div class="registry__head">
+            <h3 id="registry-title">From the repository</h3>
+            <p class="registry__count" id="registry-count" role="status">Showing all 24 projects</p>
+          </div>
+          <div class="filters" role="group" aria-label="Filter projects by area">
+            <button class="chip" type="button" data-area="all" aria-pressed="true">All</button>
+            <button class="chip" type="button" data-area="scratch" aria-pressed="false">From scratch</button>
+            <button class="chip" type="button" data-area="vision" aria-pressed="false">Computer vision</button>
+            <button class="chip" type="button" data-area="generative" aria-pressed="false">Generative</button>
+            <button class="chip" type="button" data-area="sequences" aria-pressed="false">Sequences and NLP</button>
+            <button class="chip" type="button" data-area="rl" aria-pressed="false">Reinforcement learning</button>
+            <button class="chip" type="button" data-area="fundamentals" aria-pressed="false">Fundamentals</button>
+            <button class="chip" type="button" data-area="classical" aria-pressed="false">Classical ML</button>
+          </div>
+          <table aria-labelledby="registry-title">
+            <thead><tr><th scope="col">Project</th><th scope="col">Area</th><th scope="col">Stack</th></tr></thead>
+            <tbody>
+              <tr data-area="scratch"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/neural-networks-from-scratch/transformer">Transformer for piano accompaniment</a></th><td>From scratch</td><td>TensorFlow, Keras</td></tr>
+              <tr data-area="scratch"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/neural-networks-from-scratch/neural-network-class">Neural network class</a></th><td>From scratch</td><td>NumPy, TensorFlow</td></tr>
+              <tr data-area="scratch"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/neural-networks-from-scratch/convolutional-neural-network-class">Convolutional network class, LeNet</a></th><td>From scratch</td><td>NumPy, TensorFlow</td></tr>
+              <tr data-area="vision"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/computer-vision/cnn-stanford-dogs-transfer-learning">Dog breed recognizer, Stanford Dogs</a></th><td>Computer vision</td><td>TensorFlow</td></tr>
+              <tr data-area="vision"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/computer-vision/neural-style-transfer-vgg19">Neural style transfer with VGG19</a></th><td>Computer vision</td><td>TensorFlow</td></tr>
+              <tr data-area="generative"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/generative-models/dcgan-image-generation">Image generation with a DCGAN</a></th><td>Generative</td><td>TensorFlow</td></tr>
+              <tr data-area="generative"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/generative-models/denoising-autoencoder-cifar10">Denoising autoencoder on CIFAR-10</a></th><td>Generative</td><td>TensorFlow</td></tr>
+              <tr data-area="generative"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/generative-models/variational-autoencoder">Variational autoencoder</a></th><td>Generative</td><td>TensorFlow</td></tr>
+              <tr data-area="generative"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/generative-models/stable-diffusion-img2img-and-inpainting">Stable Diffusion: image to image and inpainting</a></th><td>Generative</td><td>Keras</td></tr>
+              <tr data-area="sequences"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/sequence-models-and-nlp/rnn-bach-chorale-music-generation">Bach chorale generation with an RNN</a></th><td>Sequences and NLP</td><td>TensorFlow</td></tr>
+              <tr data-area="sequences"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/sequence-models-and-nlp/encoder-decoder-date-format-conversion">Date format conversion, encoder–decoder</a></th><td>Sequences and NLP</td><td>TensorFlow</td></tr>
+              <tr data-area="sequences"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/sequence-models-and-nlp/lstm-reber-grammar-classification">Reber grammar classification with an LSTM</a></th><td>Sequences and NLP</td><td>TensorFlow</td></tr>
+              <tr data-area="sequences"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/sequence-models-and-nlp/rnn-sketch-classification">Sketch classification with an RNN</a></th><td>Sequences and NLP</td><td>TensorFlow</td></tr>
+              <tr data-area="sequences"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/sequence-models-and-nlp/dual-encoder-image-search">Image search with a dual encoder</a></th><td>Sequences and NLP</td><td>TensorFlow</td></tr>
+              <tr data-area="sequences"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/sequence-models-and-nlp/hugging-face-shakespeare-text-generation">Shakespeare text generation</a></th><td>Sequences and NLP</td><td>PyTorch, Transformers</td></tr>
+              <tr data-area="rl"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/reinforcement-learning/double-dueling-dqn-breakout">Breakout with a double dueling DQN</a></th><td>Reinforcement learning</td><td>TensorFlow, Gymnasium</td></tr>
+              <tr data-area="rl"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/reinforcement-learning/policy-gradients-lunar-lander">Lunar Lander with policy gradients</a></th><td>Reinforcement learning</td><td>TensorFlow, Gymnasium</td></tr>
+              <tr data-area="fundamentals"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/deep-learning-fundamentals/custom-keras-components">Custom Keras components</a></th><td>Fundamentals</td><td>TensorFlow</td></tr>
+              <tr data-area="fundamentals"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/deep-learning-fundamentals/deep-mlp-cifar10-training-techniques">Deep MLP on CIFAR-10, training techniques</a></th><td>Fundamentals</td><td>TensorFlow</td></tr>
+              <tr data-area="fundamentals"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/deep-learning-fundamentals/tf-data-input-pipelines">Input pipelines with tf.data</a></th><td>Fundamentals</td><td>TensorFlow</td></tr>
+              <tr data-area="classical"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/titanic-survival-prediction/sklearn-model">Titanic survival prediction</a></th><td>Classical ML</td><td>scikit-learn</td></tr>
+              <tr data-area="classical"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/linear-discriminant-analysis/athlete-sport-prediction-sklearn">Athlete sport prediction with LDA</a></th><td>Classical ML</td><td>scikit-learn</td></tr>
+              <tr data-area="classical"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/heart-disease-case-study">Coronary heart disease case study</a></th><td>Classical ML</td><td>RapidMiner</td></tr>
+              <tr data-area="classical"><th scope="row"><a href="https://github.com/FelipeMestre/MachineLearning/tree/main/ensembles/adaboost-cardiac">AdaBoost on cardiac data</a></th><td>Classical ML</td><td>RapidMiner</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="about" data-ground="paper" aria-labelledby="about-title">
+      <div class="wrap about__grid">
+        <figure class="about__emblem" data-reveal>
+          <img src="assets/emblem-built-to-scale.svg" width="480" height="360" loading="lazy" alt="Emblem in a vintage screen-print style: a water tower in front of a sun, over the words Built to Scale and the motto Route, Replicate, Recover.">
+        </figure>
+        <div>
+          <h2 class="display about__title" id="about-title" data-split>About</h2>
+          <p class="about__lede" data-reveal>I’m Felipe Mestre, a full-stack software engineer in Montevideo, Uruguay. Since 2021 I have built scalable SaaS applications, AI-powered products and data-intensive systems, end to end.</p>
+          <p class="about__text" data-reveal>I work across modern web technologies, cloud infrastructure and generative AI workflows. What I care about is turning complex business problems into maintainable, high-impact software, through strong engineering practices, automation and thoughtful system design.</p>
+          <h3 class="about__sub">Education and languages</h3>
+          <dl class="spec about__spec" data-reveal>
+            <div><dt>2018 – 2023</dt><dd>Bachelor in Computer Engineering, Universidad Católica del Uruguay</dd></div>
+            <div><dt>2017</dt><dd>Certificate of Proficiency in English, University of Michigan</dd></div>
+            <div><dt>Languages</dt><dd>Spanish and Portuguese, native. English, advanced.</dd></div>
+          </dl>
+          <h3 class="about__sub">Skills</h3>
+          <dl class="spec about__spec" data-reveal>
+            <div><dt>Languages and frameworks</dt><dd>TypeScript, Python, Node.js, ASP.NET, FastAPI</dd></div>
+            <div><dt>AI and LLM</dt><dd>AI agents, Anthropic API, TensorFlow</dd></div>
+            <div><dt>Data and storage</dt><dd>PostgreSQL, Redis, SQL Server</dd></div>
+            <div><dt>Cloud and DevOps</dt><dd>AWS, Azure, Git</dd></div>
+            <div><dt>Frontend</dt><dd>React, Next.js, Angular, Tailwind CSS, ProseMirror</dd></div>
+          </dl>
+          <h3 class="about__sub">How I build</h3>
+          <dl class="principles" data-reveal>
+            <div><dt>Route</dt><dd>Put each request on the shortest path that can answer it. Cache what repeats and keep slow work out of the request.</dd></div>
+            <div><dt>Replicate</dt><dd>Anything that can fail gets a second copy, and the copies stay stateless enough to throw away.</dd></div>
+            <div><dt>Recover</dt><dd>Assume a replica dies mid-request. Health checks, queues and retries decide what the user sees next.</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <section class="section contact" id="contact" data-ground="ink" aria-labelledby="contact-title">
+      <div class="wrap">
+        <h2 class="display contact__title" id="contact-title" data-split>Get in touch</h2>
+        <p class="contact__text" data-reveal>Email is the fastest way to reach me, whether it is a role, a project or a second opinion on an architecture. I’m based in Montevideo, Uruguay, and work in English, Spanish and Portuguese.</p>
+        <p class="contact__email" id="email" data-reveal>felipej.mestre@gmail.com</p>
+        <div class="contact__actions" data-reveal>
+          <a class="button button--primary" href="mailto:felipej.mestre@gmail.com">Write an email</a>
+          <button class="button button--quiet" type="button" id="copy-email">Copy the address</button>
+        </div>
+        <ul class="contact__links" role="list" data-reveal>
+          <li><a class="text-link" href="https://github.com/FelipeMestre">GitHub</a></li>
+          <li><a class="text-link" href="https://www.linkedin.com/in/felipe-mestre-55224816a/">LinkedIn</a></li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer" data-ground="ink">
+    <div class="wrap site-footer__row">
+      <p>© 2026 Felipe Mestre. Set in Archivo and Chivo Mono by Omnibus-Type. The model is drawn with three.js; motion by GSAP and Lenis.</p>
+      <a class="text-link" href="#top">Back to the top</a>
+    </div>
+  </footer>
+
+  <p class="sr-only" id="announce" role="status"></p>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js" defer></script>
+  <script src="sim.js" defer></script>
+  <script src="scene.js" defer></script>
+  <script src="app.js" defer></script>
+</body>
+</html>
