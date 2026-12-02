@@ -16,7 +16,7 @@ Branch: claude/forecast-projects-check-f92a1a · Delivery: ask-on-risk · Runner
 |----|-------|------|-------|--------|--------|
 | T1 | S1, S4 | Data cleaning notebook (`01_data_cleaning.ipynb`) | inline | done (all notebook asserts pass) | see git log |
 | T2 | S1 | Seasonality analysis (decomposition, ACF/PACF, differencing) | inline | done (notebook runs clean) | see git log |
-| T3 | S1 | Feature engineering and selection | inline | pending | |
+| T3 | S1 | Feature engineering and selection | inline | done (leakage asserts pass) | see git log |
 | T4 | S2 | Models: naive, SARIMA, linear, GBM, RNN, multi-step | inline | pending | |
 | T5 | S2 | Time-based backtesting and evaluation (RMSLE) | inline | pending | |
 | T6 | S3 | README with results and Kaggle submission | inline | pending | |
@@ -28,3 +28,4 @@ Branch: claude/forecast-projects-check-f92a1a · Delivery: ask-on-risk · Runner
 - L3 (2026-12-02): "Pasemos a la limpieza de dato". Profiling found: Dec 25 missing every year; 7,330 store-days with zero total sales (Jan 1 closures, late openings, temporary closures); 53 never-sold series; 96 series with zero sales in the last 56 days; oil has 43 NaN and no weekends; 12 transferred holidays plus Bridge/Work Day; transactions not available for the test window.
 - L4 (2026-12-02): T1 done. Notebook runs on the `tensorflow` conda kernel (TF 2.21, pandas 3.0; statsmodels and lightgbm missing). Store 36 also opens late (2013-05-09). 222,552 pre-opening rows dropped; 802 closed store-days flagged; 118 open store-days lack a transactions record. Next: T2 seasonality.
 - L5 (2026-12-02): "Sí, instalalos". statsmodels 0.15 + lightgbm 4.7 installed in the tensorflow env (lightgbm needed conda-forge llvm-openmp). T2 found recording gaps: 10 families missing and 3 partly recorded (BEVERAGES 0.53x) in 22 systemic months; fixed in T1 as is_unrecorded. After the fix, weekly strength is 0.86 (was 0.59) and yearly 0.71 (was 0.34). Month start is +20%, the 15th -1%. National holidays +23%. Oil shows no relation in changes. SARIMA starting point (0,1,1)(0,1,1)7. Next: T3 features.
+- L6 (2026-12-02): "Sí, seguí". T3 done. Every past-sales feature is lagged >=16 days. Single-group ablation was misleading because lags and rolling are redundant, so selection uses backward group elimination plus a permutation trim confirmed by CV. CV RMSLE went from 0.4114 (38 features) to 0.4057 (24); the seasonal naive scores 0.643. Oil, lags and transactions were dropped (oil hurts by 0.0037). Selection used only 2 folds; T5 must re-check with more windows. Next: T4 models.
