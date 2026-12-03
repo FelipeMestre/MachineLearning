@@ -54,18 +54,44 @@ def load_beats(midi_path):
 
     Its columns are time, a 2-beat flag and a downbeat flag; bars follow the last one.
     """
-    beats = np.loadtxt(Path(midi_path).parent / 'beat_midi.txt', ndmin=2)
+    song_dir = Path(midi_path).parent
+    if song_dir.name == 'versions':  # alternate arrangements share the song's beats
+        song_dir = song_dir.parent
+    beats = np.loadtxt(song_dir / 'beat_midi.txt', ndmin=2)
     return beats[:, 0], np.flatnonzero(beats[:, 2] == 1)
 
 
 def load_song(midi_path):
-    """MELODY and PIANO notes of a song (the BRIDGE sub-melody is not used)."""
+    """MELODY and PIANO notes of a song (the BRIDGE sub-melody is not used).
+
+    Track names are matched case-insensitively: the versions/ files mix 'Piano' and 'PIANO'.
+    """
     midi_file = pretty_midi.PrettyMIDI(str(midi_path))
     notes = {'MELODY': [], 'PIANO': []}
     for instrument in midi_file.instruments:
-        if instrument.name in notes:
-            notes[instrument.name].extend(instrument.notes)
+        if instrument.name.upper() in notes:
+            notes[instrument.name.upper()].extend(instrument.notes)
     return notes['MELODY'], notes['PIANO']
+
+
+def aligned_versions(song_paths, max_grid_error=0.05):
+    """Alternate arrangements (NNN/versions/*.mid) of these songs that fit the song's beat grid.
+
+    Use them for training only: they are the same songs, so in another split they would leak.
+    About a fifth of the versions follow a different timing (median onset ~0.3 sixteenths
+    off the grid) and are skipped, as are the ones without MELODY and PIANO tracks.
+    """
+    kept = []
+    for song in song_paths:
+        beat_times, _ = load_beats(song)
+        for version in sorted((Path(song).parent / 'versions').glob('*.mid')):
+            melody, piano = load_song(version)
+            if not melody or not piano:
+                continue
+            steps = tk.to_steps([n.start for n in melody + piano], beat_times)
+            if np.median(np.abs(steps - np.round(steps))) < max_grid_error:
+                kept.append(version.as_posix())
+    return kept
 
 
 def _parse_to_examples(path, semitones):
