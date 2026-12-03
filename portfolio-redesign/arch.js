@@ -66,7 +66,7 @@
       zones: [
         { label: 'Frontend', rect: [-16.4, -2.2, -12.4, 2.2] },
         { label: 'Backend', rect: [-11.8, -6.4, 13, 6.4] },
-        { label: 'Event streaming', rect: [-1.6, -4, 7.6, 4] }   // Kafka and one Flink cluster shared by both jobs
+        { label: 'Event streaming', rect: [-2.2, -4, 7.6, 4] }   // Kafka and one Flink cluster shared by both jobs
       ],
       nodes: {
         fe: { label: 'Next.js', kind: 'client', at: [-14.4, 0], info: [
@@ -90,7 +90,7 @@
         kafka: { label: 'Kafka · KRaft', kind: 'stream', at: [0.6, 0], info: [
           'The ordered, partitioned log at the centre. Every event for one account or card lands on the same partition, in order, and the log can be replayed, which makes crash recovery and independent consumers possible without coordination.',
           'Apache Kafka 4.3 in KRaft mode, nine topics.'] },
-        akhq: { label: 'AKHQ · monitoring', kind: 'monitor', at: [0.6, -2.6], info: [
+        akhq: { label: 'AKHQ · monitoring', kind: 'monitor', at: [-0.6, -2.6], info: [
           'A read-only window into Kafka: topics, partitions and consumer-group lag. It is on no data path; it makes the system\'s internal state visible while developing and load testing.',
           'AKHQ 0.25.'] },
         acc: { label: 'Account Service · PyFlink', kind: 'service', at: [5.6, -2.8], info: [
@@ -464,8 +464,9 @@
       renderer.setSize(W, H, false);
       camera.aspect = W / H; camera.updateProjectionMatrix();
       const tall = camera.aspect < 1;
-      if (tall) frameTall(); else camera.clearViewOffset();
+      frame();
       host.classList.toggle('is-tall', tall);
+      host.classList.toggle('is-compact', !tall && W < 1000);  // a small stage: names only, the panel gives the roles
       clients.forEach(g => { g.rotation.y = tall ? Math.PI / 2 : 0; });   // screens face the camera
       renderer.shadowMap.needsUpdate = true;
       tags.concat(zoneTags).forEach(t => { t.w = t.el.offsetWidth; t.h = t.el.offsetHeight; });   // measured here, not per frame
@@ -474,30 +475,31 @@
       camera.position.set(cx + Math.sin(az) * Math.sin(el) * dist, Math.cos(el) * dist, cz + Math.cos(az) * Math.sin(el) * dist);
       camera.lookAt(cx, 0, cz);
     }
-    /* a tall stage looks along the board, so the flow runs down the screen; its framing is measured, not tuned:
-       size the board's projected box to the stage, then centre it with a view offset */
+    /* framing is measured, not tuned: size the board's projected box to the stage, then centre it with a view offset.
+       A tall stage looks along the board, so the flow runs down the screen; a stage less wide than the board
+       looks down more steeply, so the board fills its height instead of floating in a band */
     const TALL_EL = 0.45, TALL_AZ = Math.PI / 2 - 0.12;
     const corners = [], pv = new THREE.Vector3();
     [x0, x1].forEach(x => [z0, z1].forEach(z => corners.push(new THREE.Vector3(x, 0, z), new THREE.Vector3(x, 3, z))));
-    let tallDist = 1;
-    function frameTall() {
+    let viewDist = 1, viewEl = 0.92, viewAz = -0.18;
+    function frame() {
+      const tall = camera.aspect < 1;
+      const snug = !tall && camera.aspect < 2;             // a stage squarer than the board: look across it on a diagonal
+      viewEl = tall ? TALL_EL : snug ? 0.78 : 0.92;
+      viewAz = tall ? TALL_AZ : snug ? -0.4 : -0.18;
       camera.clearViewOffset();
       const b = {};
       const measure = () => {
-        aim(TALL_EL, TALL_AZ, tallDist); camera.updateMatrixWorld();
+        aim(viewEl, viewAz, viewDist); camera.updateMatrixWorld();
         b.x0 = b.y0 = Infinity; b.x1 = b.y1 = -Infinity;
         corners.forEach(c => { pv.copy(c).project(camera); b.x0 = Math.min(b.x0, pv.x); b.x1 = Math.max(b.x1, pv.x); b.y0 = Math.min(b.y0, pv.y); b.y1 = Math.max(b.y1, pv.y); });
       };
-      tallDist = Math.max(bw, bd / camera.aspect) / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 2);
-      for (let i = 0; i < 4; i++) { measure(); tallDist *= Math.max((b.x1 - b.x0) / 1.9, (b.y1 - b.y0) / 1.84); }
+      viewDist = Math.max(bw, bd / camera.aspect) / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 2);
+      for (let i = 0; i < 4; i++) { measure(); viewDist *= Math.max((b.x1 - b.x0) / 1.9, (b.y1 - b.y0) / 1.84); }
       measure();
       camera.setViewOffset(W, H, (b.x0 + b.x1) / 4 * W, -(b.y0 + b.y1) / 4 * H, W, H);
     }
-    function place() {
-      if (camera.aspect < 1) { aim(TALL_EL + lean.y * 0.05, TALL_AZ + lean.x * 0.08, tallDist); return; }
-      const span = Math.max(bd * 1.05, bw / camera.aspect * 1.12);   // the near edge projects wider, so width keeps a margin
-      aim(0.92 + lean.y * 0.05, -0.18 + lean.x * 0.08, span / (Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 2));
-    }
+    function place() { aim(viewEl + lean.y * 0.05, viewAz + lean.x * 0.08, viewDist); }
     if (!reduced) {
       host.addEventListener('pointermove', e => {
         const r = canvas.getBoundingClientRect();

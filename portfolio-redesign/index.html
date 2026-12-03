@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Felipe Mestre, AI full-stack software engineer</title>
   <meta name="description" content="Felipe Mestre is a full-stack software engineer in Montevideo, Uruguay. Since 2021 he has built scalable SaaS applications, AI-powered products and data-intensive systems.">
-  <meta name="theme-color" content="#131d18">
+  <meta name="theme-color" content="#06100b">
   <script>
     (function (d) {
       d.classList.add('js');
@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=Chivo+Mono:wght@300..700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261205k">
+  <link rel="stylesheet" href="styles.css?v=20261205z">
 </head>
 <body data-ground="ink">
   <a class="skip" href="#main">Skip to content</a>
@@ -27,11 +27,11 @@
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav class="site-nav" id="site-nav" aria-label="Primary">
       <ul role="list">
+        <li><a href="#about">About</a></li>
         <li><a href="#experience">My experience</a></li>
-        <li><a href="#ai">How I use AI</a></li>
         <li><a href="#projects">My projects</a></li>
         <li><a href="#machine-learning">Machine learning</a></li>
-        <li><a href="#about">About</a></li>
+        <li><a href="#ai">How I use AI</a></li>
         <li><a class="site-nav__contact" href="#contact">Get in touch</a></li>
       </ul>
     </nav>
@@ -46,9 +46,40 @@
             <span class="hero__who" data-reveal>Felipe Mestre, AI full-stack software engineer</span>
             <span class="hero__claim display" data-split>IT connects the pieces</span>
           </h1>
-          <p class="hero__sub" data-reveal>Every business is a puzzle, and IT is the piece that lets the rest work at their best. I design and build that piece, so teams move faster, decisions rest on real data and customers get a better experience. I have been shipping IT products since 2021.</p>
+          <p class="hero__sub" data-reveal>Every organization is a puzzle, and IT is the piece that lets the rest work at their best. </p>
+          <p>I design and build that piece, so teams move faster, decisions rest on real data and customers get a better experience.</p>
           <div class="hero__actions" data-reveal>
             <a class="button button--primary" href="#contact">Get in touch</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="about" data-ground="paper-raised" aria-labelledby="about-title">
+      <div class="wrap">
+        <h2 class="display about__title" id="about-title" data-split>About</h2>
+        <div class="about__intro">
+          <p class="about__lede" data-reveal>I’m Felipe Mestre, a full-stack software engineer in Montevideo, Uruguay. Since 2021 I have built scalable SaaS applications, AI-powered products and data-intensive systems, end to end.</p>
+        </div>
+        <div class="about__facts">
+          <div>
+            <h3 class="about__sub">Skills</h3>
+            <dl class="spec about__spec" data-reveal>
+              <div><dt>Languages and frameworks</dt><dd>TypeScript, Python, C#, Node.js, ASP.NET, FastAPI, ABP.IO</dd></div>
+              <div><dt>AI and LLM</dt><dd>RAG, Tools, Telemetry, Testing, Anthropic API, OpenRouter, TensorFlow</dd></div>
+              <div><dt>Data and storage</dt><dd>PostgreSQL, Redis, SQL Server. Neon</dd></div>
+              <div><dt>Cloud and DevOps</dt><dd>Azure, AWS, Vercel, Git, Docker</dd></div>
+              <div><dt>Auth</dt><dd>Auth0</dd></div>
+              <div><dt>Frontend</dt><dd>React, Next.js, Angular, Tailwind CSS, Design Systems</dd></div>
+            </dl>
+          </div>
+          <div>
+            <h3 class="about__sub">Education and languages</h3>
+            <dl class="spec about__spec" data-reveal>
+              <div><dt>2018 – 2023</dt><dd>Bachelor in Computer Engineering, Universidad Católica del Uruguay</dd></div>
+              <div><dt>2017</dt><dd>Certificate of Proficiency in English, University of Michigan</dd></div>
+              <div><dt>Languages</dt><dd>Spanish and Portuguese, native. C2 level English.</dd></div>
+            </dl>
           </div>
         </div>
       </div>
@@ -102,88 +133,24 @@
             <div><dt>Cloud</dt><dd>Cloud-native applications and deployment pipelines on Azure, with AWS on some projects, for secure and scalable production environments</dd></div>
             <div><dt>Integrations</dt><dd>Third-party services and enterprise systems, while optimizing application performance and reliability</dd></div>
             <div><dt>Leadership</dt><dd>Mentored developers through technical guidance, code reviews and architecture discussions, and contributed to engineering standards and delivery planning</dd></div>
-            <div><dt>AI</dt><dd>AI and automation initiatives, including early experiments with TensorFlow and AI agents</dd></div>
+            <div><dt>AI</dt><dd>AI and automation initiatives, including early experiments with AI agents</dd></div>
             <div><dt>Stack</dt><dd>.NET, ABP.IO, Angular, React, Python, SQL Server, Azure, AWS</dd></div>
           </dl>
         </article>
       </div>
     </section>
 
-    <section class="section ai" id="ai" data-ground="ink" aria-labelledby="ai-title">
-      <div class="wrap">
-        <header class="section-head">
-          <h2 class="display" id="ai-title" data-split>How I Use AI Coding</h2>
-          <p data-reveal>I spent three years in the industry before coding agents arrived. 
-            Since then I have combined that experience with the new tools to sharpen my engineering workflow, so I build systems faster and to a higher standard.</p>
-        </header>
-
-        <div class="ai__flow">
-          <ol class="flow" id="ai-flow">
-            <li class="flow__rail" aria-hidden="true"><i></i></li>
-            <li class="flow__step" data-reveal>
-              <span class="flow__n" aria-hidden="true">01</span>
-              <h4>Understand the Context</h4>
-              <p>Understand the business, the project and the people involved in it, and then the change to build.</p>
-              <p>From there work out the expected behaviour, the edge cases and the non-functional limits the system has to respect.</p>
-            </li>
-            <li class="flow__step" data-reveal>
-              <span class="flow__n" aria-hidden="true">02</span>
-              <h4>Brief the model</h4>
-              <p>Explain the feature the way I would to a new teammate: the goal, the constraints on reliability, concurrency, load and data consistency, and what is out of scope.</p>
-            </li>
-            <li class="flow__step" data-reveal>
-              <span class="flow__n" aria-hidden="true">03</span>
-              <h4>Warm it up and save time</h4>
-              <p>Before asking for code, ask it to walk me through the current flow and name the risks. This will make the model read the code, that is cheaper than writing it.</p>
-              <p>Correct anything here, where a mistake costs one message instead of a rewrite.</p>
-            </li>
-            <li class="flow__step" data-reveal>
-              <span class="flow__n" aria-hidden="true">04</span>
-              <h4>Ask for alternatives</h4>
-              <p>When a problem has more than one reasonable answer, ask for two or three, each with its trade-offs, and then I decide.</p>
-            </li>
-            <li class="flow__step" data-reveal>
-              <span class="flow__n" aria-hidden="true">05</span>
-              <h4>Leverage orchestration and spend less tokens</h4>
-              <p>A stronger model plans the work, splits it into independent units and reviews what comes back.</p>
-              <p>Cheaper models write the units in parallel, each one limited to its own files, with the tests next to the code.</p>
-            </li>
-            <li class="flow__step" data-reveal>
-              <span class="flow__n" aria-hidden="true">06</span>
-              <h4>Validation</h4>
-              <p>The agent records product decisions in long-term memory, so other agent sessions and teammates start with the same context. </p>
-              <p>Then it turns those decisions into automated tests for the application logic and, when it helps, drives the browser to test the system end to end. </p>
-              
-            </li>
-          </ol>
-          <div class="ai__side">
-            <div class="ai__intro">
-              <p class="ai__kicker" data-reveal>Leverage Worktrees and Docker</p>
-              <h3 class="ai__title" data-reveal>Parallel work</h3>
-              <p class="ai__note" data-reveal>When the work splits into simple, independent tasks, each one gets its own git worktree and its own Docker stack. </p>
-            </div>
-          <div class="ai__intro">
-            <p class="ai__kicker" data-reveal>The design</p>
-            <h3 class="ai__title" data-reveal>Leverage the App's Design System</h3>
-            <p class="ai__note" data-reveal>Load the app's design system into the agent to generate designs. Or integrate the agent against the work of the designer to speed up frontend implementations</p>
-          </div>
-          
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="projects" data-ground="paper" aria-labelledby="projects-title">
+    <section class="section" id="projects" data-ground="paper-raised" aria-labelledby="projects-title">
       <div class="wrap">
         <header class="section-head">
           <h2 class="display" id="projects-title" data-split>My projects</h2>
           <p data-reveal>Researching system design I created this two systems, emphasizing in non-functional requirements. Both are public, with the architecture written down next to the code.</p>
         </header>
 
-        <article class="project">
+        <article class="project project--story">
           <div data-reveal>
             <h3>World Cup AI Scout</h3>
-            <p class="project__lede">A chat app that answers questions about the FIFA World Cup 2026. A language model decides which analytics tools to call, and the app keeps that slow work away from the request. The diagram below is that design, with real requests moving through it.</p>
+            <p class="project__lede">A chat app that answers questions about the FIFA World Cup 2026. A language model decides which analytics tools to call, and the app keeps that slow work away from the request. The diagram is that design, with real requests moving through it.</p>
             <div class="project__links">
               <a class="button button--primary" href="https://football-data-agent.vercel.app/">Open the live app</a>
               <a class="repo-link" href="https://github.com/FelipeMestre/FIFA-World-Cup-Ai-Agent">github.com/FelipeMestre/FIFA-World-Cup-Ai-Agent</a>
@@ -200,22 +167,15 @@
           </dl>
           <figure class="arch" data-arch="worldcup" data-ground="ink">
             <div class="arch__stage"><canvas aria-hidden="true"></canvas><div class="arch__labels"></div></div>
-            <figcaption>The frontend is Next.js: the browser only talks to its route handlers, which proxy every call to the FastAPI backend. A chat turn goes on the Redis queue; an Arq worker picks it up, calls the LLM provider and streams the answer back through Redis Streams. Postgres holds the tournament data and the chat history.</figcaption>
+            <figcaption>Click any part to lift it out, turn it and read what it does.</figcaption>
           </figure>
         </article>
 
-        <article class="project">
+        <article class="project project--story">
           <div data-reveal>
             <h3>OpenBank</h3>
             <p class="project__lede">A banking simulation built around its non-functional requirements. Accounts, transfers, multi-currency and credit cards run on a streaming core, and the test suite does not need a broker to pass.</p>
             <a class="repo-link" href="https://github.com/FelipeMestre/Banking-System">github.com/FelipeMestre/Banking-System</a>
-            <figure class="project__video">
-              <video controls playsinline preload="metadata" width="352" height="237" aria-label="OpenBank demo, 40 seconds, narrated">
-                <source src="assets/openbank/demo.mp4" type="video/mp4">
-                <track kind="captions" src="assets/openbank/demo.en.vtt" srclang="en" label="English">
-              </video>
-              <figcaption>40-second tour: two transfers at the same instant, one approved and one declined, with no locks. The voice is AI-generated with ElevenLabs.</figcaption>
-            </figure>
           </div>
           <dl class="spec" data-reveal>
             <div><dt>Streaming</dt><dd>Kafka in KRaft mode, with 9 consumers</dd></div>
@@ -227,13 +187,13 @@
           </dl>
           <figure class="arch" data-arch="openbank" data-ground="ink">
             <div class="arch__stage"><canvas aria-hidden="true"></canvas><div class="arch__labels"></div></div>
-            <figcaption>The Next.js frontend reaches the backend over HTTP and WebSocket through nginx, which load-balances across stateless OpenBankAPI replicas. Each write becomes one event on Kafka. The Account and Card PyFlink jobs, on one shared Flink cluster, decide it and publish the outcome back to the log. Worker replicas run the nine Kafka consumers: they project outcomes into PostgreSQL and resolve the request in Redis, where any API replica can answer it. Redis also caches Frankfurter exchange rates, a cron batch worker closes card statements, and AKHQ watches Kafka read-only.</figcaption>
+            <figcaption>Click any part to lift it out, turn it and read what it does.</figcaption>
           </figure>
         </article>
       </div>
     </section>
 
-    <section class="section" id="machine-learning" data-ground="paper-raised" aria-labelledby="ml-title">
+    <section class="section" id="machine-learning" data-ground="paper" aria-labelledby="ml-title">
       <div class="wrap">
         <header class="section-head">
           <h2 class="display" id="ml-title" data-split>Machine learning</h2>
@@ -318,38 +278,71 @@
       </div>
     </section>
 
-    <section class="section" id="about" data-ground="paper" aria-labelledby="about-title">
+    <section class="section ai" id="ai" data-ground="ink" aria-labelledby="ai-title">
       <div class="wrap">
-        <h2 class="display about__title" id="about-title" data-split>About</h2>
-        <div class="about__intro">
-          <p class="about__lede" data-reveal>I’m Felipe Mestre, a full-stack software engineer in Montevideo, Uruguay. Since 2021 I have built scalable SaaS applications, AI-powered products and data-intensive systems, end to end.</p>
-          <p class="about__text" data-reveal>I work across modern web technologies, cloud infrastructure and generative AI workflows. What I care about is turning complex business problems into maintainable, high-impact software, through strong engineering practices, automation and thoughtful system design.</p>
-        </div>
-        <div class="about__facts">
-          <div>
-            <h3 class="about__sub">Skills</h3>
-            <dl class="spec about__spec" data-reveal>
-              <div><dt>Languages and frameworks</dt><dd>TypeScript, Python, C#, Node.js, ASP.NET, FastAPI, ABP.IO</dd></div>
-              <div><dt>AI and LLM</dt><dd>RAG, Tools, Telemetry, Testing, Anthropic API, OpenRouter, TensorFlow</dd></div>
-              <div><dt>Data and storage</dt><dd>PostgreSQL, Redis, SQL Server. Neon</dd></div>
-              <div><dt>Cloud and DevOps</dt><dd>Azure, AWS, Vercel, Git, Docker</dd></div>
-              <div><dt>Auth</dt><dd>Auth0</dd></div>
-              <div><dt>Frontend</dt><dd>React, Next.js, Angular, Tailwind CSS</dd></div>
-            </dl>
+        <header class="section-head">
+          <h2 class="display" id="ai-title" data-split>How I Use AI Coding</h2>
+          <p data-reveal>I spent three years in the industry before coding agents arrived. 
+            Since then I have combined that experience with the new tools to sharpen my engineering workflow, so I build systems faster and to a higher standard.</p>
+        </header>
+
+        <div class="ai__flow">
+          <ol class="flow" id="ai-flow">
+            <li class="flow__rail" aria-hidden="true"><i></i></li>
+            <li class="flow__step" data-reveal>
+              <span class="flow__n" aria-hidden="true">01</span>
+              <h4>Understand the Context</h4>
+              <p>Understand the business, the project and the people involved in it, and then the change to build.</p>
+              <p>From there work out the expected behaviour, the edge cases and the non-functional limits the system has to respect.</p>
+            </li>
+            <li class="flow__step" data-reveal>
+              <span class="flow__n" aria-hidden="true">02</span>
+              <h4>Brief the model</h4>
+              <p>Explain the feature the way I would to a new teammate: the goal, the constraints on reliability, concurrency, load and data consistency, and what is out of scope.</p>
+            </li>
+            <li class="flow__step" data-reveal>
+              <span class="flow__n" aria-hidden="true">03</span>
+              <h4>Warm it up and save time</h4>
+              <p>Before asking for code, ask it to walk me through the current flow and name the risks. This will make the model read the code, that is cheaper than writing it.</p>
+              <p>Correct anything here, where a mistake costs one message instead of a rewrite.</p>
+            </li>
+            <li class="flow__step" data-reveal>
+              <span class="flow__n" aria-hidden="true">04</span>
+              <h4>Ask for alternatives</h4>
+              <p>When a problem has more than one reasonable answer, ask for two or three, each with its trade-offs, and then I decide.</p>
+            </li>
+            <li class="flow__step" data-reveal>
+              <span class="flow__n" aria-hidden="true">05</span>
+              <h4>Leverage orchestration and spend less tokens</h4>
+              <p>A stronger model plans the work, splits it into independent units and reviews what comes back.</p>
+              <p>Cheaper models write the units in parallel, each one limited to its own files, with the tests next to the code.</p>
+            </li>
+            <li class="flow__step" data-reveal>
+              <span class="flow__n" aria-hidden="true">06</span>
+              <h4>Validation</h4>
+              <p>The agent records product decisions in long-term memory, so other agent sessions and teammates start with the same context. </p>
+              <p>Then it turns those decisions into automated tests for the application logic and, when it helps, drives the browser to test the system end to end. </p>
+              
+            </li>
+          </ol>
+          <div class="ai__side">
+            <div class="ai__intro">
+              <p class="ai__kicker" data-reveal>Leverage Worktrees and Docker</p>
+              <h3 class="ai__title" data-reveal>Parallel work</h3>
+              <p class="ai__note" data-reveal>When the work splits into simple, independent tasks, each one gets its own git worktree and its own Docker stack. </p>
+            </div>
+          <div class="ai__intro">
+            <p class="ai__kicker" data-reveal>The design</p>
+            <h3 class="ai__title" data-reveal>Leverage the App's Design System</h3>
+            <p class="ai__note" data-reveal>Load the app's design system into the agent to generate designs. Or integrate the agent against the work of the designer to speed up frontend implementations</p>
           </div>
-          <div>
-            <h3 class="about__sub">Education and languages</h3>
-            <dl class="spec about__spec" data-reveal>
-              <div><dt>2018 – 2023</dt><dd>Bachelor in Computer Engineering, Universidad Católica del Uruguay</dd></div>
-              <div><dt>2017</dt><dd>Certificate of Proficiency in English, University of Michigan</dd></div>
-              <div><dt>Languages</dt><dd>Spanish and Portuguese, native. C2 level English.</dd></div>
-            </dl>
+          
           </div>
         </div>
       </div>
     </section>
 
-    <section class="section contact" id="contact" data-ground="ink" aria-labelledby="contact-title">
+    <section class="section contact" id="contact" data-ground="paper-raised" aria-labelledby="contact-title">
       <div class="wrap">
         <h2 class="display contact__title" id="contact-title" data-split>Get in touch</h2>
         <p class="contact__text" data-reveal>Email is the fastest way to reach me, whether it is a role, a project or a second opinion on an architecture. I’m based in Montevideo, Uruguay, and work in English, Spanish and Portuguese.</p>
@@ -378,8 +371,8 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js" defer></script>
-  <script src="arch.js?v=20261205k" defer></script>
-  <script src="puzzle.js?v=20261205k" defer></script>
-  <script src="app.js?v=20261205k" defer></script>
+  <script src="arch.js?v=20261205z" defer></script>
+  <script src="puzzle.js?v=20261205z" defer></script>
+  <script src="app.js?v=20261205z" defer></script>
 </body>
 </html>

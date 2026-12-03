@@ -242,7 +242,7 @@
       const view = window.ArchScene && await window.ArchScene.mount({
         name: figure.dataset.arch, host: figure, canvas: $('canvas', figure), labels: $('.arch__labels', figure), reduced
       });
-      if (!view) figure.classList.add('is-static');        // no WebGL: the caption still says it all
+      if (!view) figure.classList.add('is-static');        // no WebGL: the facts beside it still say it all
     });
   }
 
