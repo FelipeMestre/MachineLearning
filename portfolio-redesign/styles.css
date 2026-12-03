@@ -239,6 +239,26 @@ p .text-link { display: inline; min-block-size: 0; }
   .log { display: none; }
 }
 
+/* ---------- hero, puzzle version: shown with ?hero=puzzle while both are on trial ---------- */
+html:not(.hero-puzzle) .hero--puzzle { display: none; }
+.hero-puzzle .hero--system, .hero-puzzle .band { display: none; }
+/* the board is the whole background; between the pieces it is near black, not the green ground */
+.hero--puzzle { display: grid; align-items: end; min-block-size: max(100svh, 40rem); background: var(--ink-900); }
+.puzzle { position: absolute; inset: 0; z-index: 0; }
+.puzzle canvas { inline-size: 100%; block-size: 100%; }
+/* a shade behind the copy so it reads over lit circuits; the board stays visible through it */
+.hero--puzzle::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(to top, rgb(6 16 11 / 0.94) 38%, rgb(6 16 11 / 0.6) 58%, rgb(6 16 11 / 0) 76%); }
+/* narrow screens: the copy starts below the named pieces, so IT is never under the title */
+.hero--puzzle .hero__lead { padding-block: clamp(22rem, 58svh, 30rem) 3rem; }
+.hero--puzzle .hero__copy { max-inline-size: 40rem; }
+.hero--puzzle .hero__claim { max-inline-size: 7em; font-size: clamp(3.25rem, min(8.4vw, 12vh), 7.5rem); }
+.hero--puzzle.is-static .puzzle { background: radial-gradient(circle at 50% 30%, var(--ink-700), transparent 60%); }
+@media (min-width: 60rem) {
+  .hero--puzzle::after { background: linear-gradient(to right, rgb(6 16 11 / 0.92) 20%, rgb(6 16 11 / 0.55) 40%, rgb(6 16 11 / 0) 58%); }
+  .hero--puzzle .hero__lead { padding-block: calc(var(--header-h) + 2rem) 4.5rem; }
+  .hero--puzzle.is-static .puzzle { background: radial-gradient(circle at 70% 48%, var(--ink-700), transparent 55%); }
+}
 /* ---------- "it is not a video" ---------- */
 .band { padding-block: clamp(4rem, 9vw, 7.5rem); background: var(--bg); color: var(--text); }
 .band__grid { display: grid; gap: 2.5rem 5rem; }

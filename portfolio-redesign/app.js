@@ -9,6 +9,7 @@
   const wide = matchMedia('(min-width: 60rem)');
   const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
   const header = $('#site-header');
+  const puzzleMode = root.classList.contains('hero-puzzle');   // ?hero=puzzle while both heroes are on trial
   let lenis = null;
 
   const live = $('#announce');
@@ -205,7 +206,7 @@
       { opacity: 1, y: 0, filter: 'blur(0px)', duration: 0.3, ease: 'power1.out', stagger: 0.1, delay: delay || 0, clearProps: 'filter,transform' });
 
     // Hero: the claim first, the rest right behind it. Everything is readable within the first second.
-    const hero = $('.hero');
+    const hero = $(puzzleMode ? '.hero--puzzle' : '.hero--system');
     rise($('[data-split]', hero), 0.05);
     fade($$('[data-reveal]', hero), 0.2);
 
@@ -241,7 +242,8 @@
   };
 
   async function system() {
-    const hero = $('.hero'), stage = $('#stage'), canvas = $('#system'), consoleEl = $('#console');
+    if (puzzleMode) return;
+    const hero = $('.hero--system'), stage = $('#stage'), canvas = $('#system'), consoleEl = $('#console');
     if (!window.SystemSim || !window.SystemScene) { hero.classList.add('is-static'); return; }
 
     const sim = window.SystemSim.create({ seed: (Date.now() % 100000) + 1 });
@@ -400,7 +402,22 @@
     wide.addEventListener('change', () => view.resize());
   }
 
+  /* ---- the puzzle hero: IT in the middle of the business ------------------ */
+  async function puzzle() {
+    if (!puzzleMode) return;
+    const hero = $('.hero--puzzle');
+    if (!window.PuzzleScene) { hero.classList.add('is-static'); return; }
+    const view = await window.PuzzleScene.mount({
+      canvas: $('#puzzle'), hero, reduced,
+      frame() { return wide.matches ? { cx: 0.7, cy: 0.47, span: 0.5, spanH: 0.86 } : { cx: 0.5, cy: 0.28, span: 0.98, spanH: 0.46 }; },
+      onLost() { hero.classList.add('is-static'); }
+    });
+    if (!view) { hero.classList.add('is-static'); return; }
+    window.__puzzle = view;
+    wide.addEventListener('change', () => view.resize());
+  }
+
   nav(); copyEmail(); dogs();
   try { motion(); } catch (err) { root.classList.remove('motion'); }
-  system();
+  system(); puzzle();
 })();

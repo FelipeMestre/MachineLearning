@@ -9,6 +9,7 @@
   <script>
     (function (d) {
       d.classList.add('js');
+      if (/[?&]hero=puzzle\b/.test(location.search)) d.classList.add('hero-puzzle');   // the new hero, on trial beside the old one
       if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
       d.classList.add('motion');                 // content waits for its reveal only while the motion layer is alive
       setTimeout(function () { if (!window.__motion) d.classList.remove('motion'); }, 3000);
@@ -17,7 +18,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=Chivo+Mono:wght@300..700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261203zk">
+  <link rel="stylesheet" href="styles.css?v=20261204n">
 </head>
 <body data-ground="ink">
   <a class="skip" href="#main">Skip to content</a>
@@ -38,7 +39,24 @@
   </header>
 
   <main id="main">
-    <section class="hero" id="top" data-ground="ink" aria-labelledby="hero-title">
+    <section class="hero hero--puzzle" data-ground="ink" aria-labelledby="hero-puzzle-title">
+      <div class="puzzle" aria-hidden="true"><canvas id="puzzle"></canvas></div>
+      <div class="hero__lead">
+        <div class="hero__copy">
+          <h1 class="hero__title" id="hero-puzzle-title">
+            <span class="hero__who" data-reveal>Felipe Mestre, AI full-stack software engineer</span>
+            <span class="hero__claim display" data-split>IT connects the pieces</span>
+          </h1>
+          <p class="hero__sub" data-reveal>Every business is a puzzle, and IT is the piece that lets the rest work at their best. I design and build that piece, so teams move faster, decisions rest on real data and customers get a better experience. I have been shipping IT products since 2021.</p>
+          <div class="hero__actions" data-reveal>
+            <a class="button button--primary" href="#contact">Get in touch</a>
+            <a class="text-link" href="#projects">See my projects</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="hero hero--system" id="top" data-ground="ink" aria-labelledby="hero-title">
       <div class="hero__lead">
         <div class="hero__copy" id="hero-copy">
           <h1 class="hero__title" id="hero-title">
@@ -456,6 +474,7 @@
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js" defer></script>
   <script src="sim.js" defer></script>
   <script src="scene.js" defer></script>
-  <script src="app.js?v=20261203zk" defer></script>
+  <script src="puzzle.js?v=20261204n" defer></script>
+  <script src="app.js?v=20261204n" defer></script>
 </body>
 </html>
