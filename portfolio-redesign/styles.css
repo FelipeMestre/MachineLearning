@@ -5,7 +5,7 @@
   --ink-900: #06100b; --ink-850: #0d1611; --ink-800: #131d18; --ink-700: #1f2b25; --ink-600: #2c3932; --ink-500: #3d4c44;
   --ink-400: #52625a; --ink-300: #687970; --ink-250: #7f9188; --ink-200: #97aaa0;
   --paper-50: #fef9f2; --paper-100: #f8f0e3; --paper-200: #f0e8db; --paper-300: #e9e0d1; --paper-500: #d6c9b2;
-  --sand-300: #fcd58d; --teal-300: #94cbbd; --terra-300: #f0926b;
+  --sand-200: #fde4b3; --sand-300: #fcd58d; --teal-300: #94cbbd; --terra-300: #f0926b;
 
   --sans: "Archivo", "Helvetica Neue", Arial, sans-serif;
   --mono: "Chivo Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace;
@@ -20,7 +20,8 @@
    deepest, the paper sections one step above, the raised one a step higher; text stays paper on all of them */
 [data-ground] {
   --text: var(--paper-100); --text-muted: var(--ink-200); --line-control: var(--ink-300);
-  --action-bg: var(--paper-100); --action-bg-hover: var(--paper-50); --action-text: var(--ink-800);
+  --accent: var(--sand-300); --accent-hover: var(--sand-200); --accent-quiet: var(--teal-300);   /* sand marks what matters, teal labels it */
+  --action-bg: var(--accent); --action-bg-hover: var(--accent-hover); --action-text: var(--ink-800);
   --focus: var(--paper-100);
   color-scheme: dark;
 }
@@ -132,18 +133,20 @@ p .text-link { display: inline; min-block-size: 0; }
 
 /* the puzzle: the board is the whole background; between the pieces it is near black, not the green ground */
 .hero--puzzle { display: grid; align-items: end; min-block-size: max(100svh, 40rem); background: var(--ink-900); }
+/* the foot of the hero dissolves into the next section's ground (ink-800), in eased steps so there is no hard edge */
+.hero--puzzle { --hero-foot: linear-gradient(to top, rgb(19 29 24) 0, rgb(19 29 24 / 0.86) 2.5rem, rgb(19 29 24 / 0.6) 6rem, rgb(19 29 24 / 0.3) 10rem, rgb(19 29 24 / 0.1) 14rem, rgb(19 29 24 / 0) 18rem); }
 .puzzle { position: absolute; inset: 0; z-index: 0; }
 .puzzle canvas { inline-size: 100%; block-size: 100%; }
 /* a shade behind the copy so it reads over lit circuits; the board stays visible through it */
 .hero--puzzle::after { content: ""; position: absolute; inset: 0; z-index: 1; pointer-events: none;
-  background: linear-gradient(to top, rgb(6 16 11 / 0.94) 38%, rgb(6 16 11 / 0.6) 58%, rgb(6 16 11 / 0) 76%); }
+  background: var(--hero-foot), linear-gradient(to top, rgb(6 16 11 / 0.94) 38%, rgb(6 16 11 / 0.6) 58%, rgb(6 16 11 / 0) 76%); }
 /* narrow screens: the copy starts below the named pieces, so IT is never under the title */
 .hero--puzzle .hero__lead { padding-block: clamp(22rem, 58svh, 30rem) 3rem; }
 .hero--puzzle .hero__copy { max-inline-size: 40rem; }
 .hero--puzzle .hero__claim { max-inline-size: 7em; font-size: clamp(3.25rem, min(8.4vw, 12vh), 7.5rem); }
 .hero--puzzle.is-static .puzzle { background: radial-gradient(circle at 50% 30%, var(--ink-700), transparent 60%); }
 @media (min-width: 60rem) {
-  .hero--puzzle::after { background: linear-gradient(to right, rgb(6 16 11 / 0.92) 20%, rgb(6 16 11 / 0.55) 40%, rgb(6 16 11 / 0) 58%); }
+  .hero--puzzle::after { background: var(--hero-foot), linear-gradient(to right, rgb(6 16 11 / 0.92) 20%, rgb(6 16 11 / 0.55) 40%, rgb(6 16 11 / 0) 58%); }
   .hero--puzzle .hero__lead { padding-block: calc(var(--header-h) + 2rem) 4.5rem; }
   .hero--puzzle.is-static .puzzle { background: radial-gradient(circle at 70% 48%, var(--ink-700), transparent 55%); }
 }
@@ -505,3 +508,41 @@ html:not(.js) .tryit { display: none; }
 .contact__email { margin-block-start: 1.5rem; font-size: clamp(1.5rem, 9.6vw, 9rem); font-stretch: 62%; font-weight: 800; line-height: 1; letter-spacing: -0.01em; white-space: nowrap; }
 .contact__text { margin-block-start: 1.75rem; }
 .contact__actions, .contact__links { justify-content: center; }
+
+
+/* reading progress: a line on the header's bottom edge, drawn by the motion layer */
+.progress { position: absolute; inset-inline: 0; inset-block-end: -1px; block-size: 2px; background: var(--text); transform-origin: left; pointer-events: none; }
+/* the steps start off to the side before they slide in: the section clips them so the page never scrolls sideways */
+.ai { overflow-x: clip; }
+
+/* ---------- emphasis: sand for what matters, teal for labels ---------- */
+/* key phrases: sand text with a rule that draws itself when the phrase comes into view */
+.hl { color: var(--accent); background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 100% / 100% 2px; padding-block-end: 0.1em; }
+.about__statement em { font-style: normal; }
+.about__statement .is-key, html:not(.motion) .about__statement em { color: var(--accent); }
+@media (prefers-reduced-motion: no-preference) {
+  .motion .hl { background-size: 0% 2px; transition: background-size 700ms var(--ease) 150ms; }
+  .motion .hl.is-in { background-size: 100% 2px; }
+}
+.progress { background: var(--accent); }
+.eyebrow, .about__sub, .xp__entry .project__when { color: var(--accent-quiet); }
+.facts dd { color: var(--accent); }
+.xp__seg { background: var(--accent); }
+.xp__entry .spec dt::before { color: var(--accent); }
+.xp__entry--alt .project__item { border-block-start-color: var(--accent); }
+.projects .spec dt, .xp__entry--alt .spec dt { color: var(--accent-quiet); }
+.contact__email { color: var(--accent); }
+
+/* ---------- things answer the pointer ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .xp__entry .spec > div:hover, .projects .spec > div:hover, .about__spec > div:hover { border-block-start-color: var(--accent); }
+  .xp__entry .spec > div:hover dt, .projects .spec > div:hover dt, .about__spec > div:hover dt { color: var(--accent); }
+  .about__spec > div:hover, .projects .spec > div:hover { border-block-end-color: var(--accent); }
+  .xp__entry--alt .project__item { transition: translate 200ms var(--ease); }
+  .flow__step:hover h4 { color: var(--accent-quiet); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .spec > div, .spec dt { transition: border-color 200ms ease-out, color 200ms ease-out; }
+}
+/* the classifier panel carries a soft light that follows the pointer */
+.feature.feature--panel { background: radial-gradient(26rem circle at var(--mx, 50%) var(--my, -20%), rgb(252 213 141 / 0.09), transparent 70%), var(--ink-900); }
