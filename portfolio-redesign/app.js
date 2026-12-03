@@ -59,63 +59,6 @@
     });
   }
 
-  /* ---- registry filter -------------------------------------------------- */
-  function registry() {
-    const chips = $$('.chip'), rows = $$('#registry tbody tr'), count = $('#registry-count');
-    chips.forEach(chip => chip.addEventListener('click', () => {
-      const area = chip.dataset.area;
-      let shown = 0;
-      rows.forEach(row => { row.hidden = area !== 'all' && row.dataset.area !== area; if (!row.hidden) shown++; });
-      chips.forEach(c => c.setAttribute('aria-pressed', String(c === chip)));
-      count.textContent = area === 'all' ? 'Showing all ' + rows.length + ' projects' : 'Showing ' + shown + ' of ' + rows.length + ' projects';
-    }));
-  }
-
-  /* ---- line charts: a crosshair that snaps to the epoch, one readout for every series */
-  function charts() {
-    $$('[data-chart]').forEach(frame => {
-      const data = JSON.parse(frame.dataset.chart), n = data.x.length;
-      const plot = $('.chart__plot', frame), cross = $('.chart__cross', frame), tip = $('.chart__tip', frame);
-      let at = -1;
-      function show(i) {
-        i = clamp(i, 0, n - 1);
-        if (i === at) return;
-        at = i;
-        const pct = i / (n - 1) * 100;
-        tip.textContent = '';
-        const head = document.createElement('p');
-        head.textContent = data.xLabel + ' ' + data.x[i];
-        tip.append(head);
-        data.series.forEach((s, k) => {                      // values lead, the series name follows
-          const row = document.createElement('p'), key = document.createElement('i'), value = document.createElement('b');
-          key.className = 'chart__key' + (k ? ' chart__key--b' : '');
-          value.textContent = s.values[i].toFixed(1) + '%';
-          row.append(key, value, s.name);
-          tip.append(row);
-        });
-        cross.style.left = tip.style.left = pct + '%';
-        tip.dataset.side = pct > 55 ? 'left' : 'right';
-        cross.hidden = tip.hidden = false;
-      }
-      function hide() { at = -1; cross.hidden = tip.hidden = true; }
-      plot.addEventListener('pointermove', e => {
-        const r = plot.getBoundingClientRect();
-        show(Math.round((e.clientX - r.left) / r.width * (n - 1)));
-      });
-      plot.addEventListener('pointerleave', () => { if (document.activeElement !== frame) hide(); });
-      frame.addEventListener('focus', () => show(at < 0 ? n - 1 : at));
-      frame.addEventListener('blur', hide);
-      frame.addEventListener('keydown', e => {
-        if (e.key === 'ArrowLeft') show(at - 1);
-        else if (e.key === 'ArrowRight') show(at + 1);
-        else if (e.key === 'Home') show(0);
-        else if (e.key === 'End') show(n - 1);
-        else return;
-        e.preventDefault();
-      });
-    });
-  }
-
   /* ---- dog breed recognizer: the ONNX model runs here, the photo goes nowhere */
   const ORT = 'https://cdn.jsdelivr.net/npm/onnxruntime-web@1.22.0/dist/';
   function dogs() {
@@ -457,7 +400,7 @@
     wide.addEventListener('change', () => view.resize());
   }
 
-  nav(); copyEmail(); registry(); charts(); dogs();
+  nav(); copyEmail(); dogs();
   try { motion(); } catch (err) { root.classList.remove('motion'); }
   system();
 })();
