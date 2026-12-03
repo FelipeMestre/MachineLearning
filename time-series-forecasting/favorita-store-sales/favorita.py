@@ -1,0 +1,354 @@
+"""Shared modeling code for the Favorita notebooks (04 models, 05 evaluation).
+
+Every forecast is made from an *origin* date (the last day with known sales) for the next HORIZON days.
+All functions only read data up to the origin, so the same code serves the holdout, the backtest
+windows and the final Kaggle submission.
+"""
+import json
+from pathlib import Path
+
+import tensorflow as tf  # noqa: F401  must load before pyarrow reads a file, otherwise TF deadlocks on macOS
+import numpy as np
+import pandas as pd
+
+DATA = Path("data/processed")
+HORIZON = 16
+PAST = 56  # days of history the neural networks see
+TRAIN_START = pd.Timestamp("2015-06-01")  # every family is recorded from here on
+DAY = pd.Timedelta(days=1)
+
+
+def rmsle(y_log, pred_log):
+    """RMSLE on log1p values: RMSE between log1p(prediction) and log1p(actual)."""
+    y_log, pred_log = np.asarray(y_log, dtype=float), np.asarray(pred_log, dtype=float)
+    return float(np.sqrt(np.mean((np.clip(pred_log, 0, None) - y_log) ** 2)))
+
+
+class Panel:
+    """Long features plus aligned wide matrices (date × series) for the sequence models."""
+
+    def __init__(self):
+        self.features = pd.read_parquet(DATA / "features.parquet")
+        self.selected = json.loads((DATA / "selected_features.json").read_text())["selected"]
+        f = self.features
+        self.series = pd.MultiIndex.from_frame(
+            f[["store_nbr", "family"]].drop_duplicates().astype({"store_nbr": int, "family": str})
+        ).sort_values()
+        self.dates = pd.DatetimeIndex(np.sort(f.date.unique()))
+
+        def wide(col):
+            w = f.pivot(index="date", columns=["store_nbr", "family"], values=col)
+            w.columns = pd.MultiIndex.from_arrays([w.columns.get_level_values(0).astype(int),
+                                                   w.columns.get_level_values(1).astype(str)])
+            return w.reindex(index=self.dates, columns=self.series).to_numpy("float32")
+
+        self.y = wide("y")                     # log1p(sales), NaN when closed / unrecorded / unknown
+        self.promo = np.nan_to_num(wide("onpromotion_log"))
+        self.holiday = np.nan_to_num(wide("holiday_national"))
+        self.store_idx = pd.factorize(self.series.get_level_values(0), sort=True)[0]
+        self.family_idx = pd.factorize(self.series.get_level_values(1), sort=True)[0]
+        self.n_stores, self.n_families = self.store_idx.max() + 1, self.family_idx.max() + 1
+
+    def pos(self, date):
+        return self.dates.get_loc(pd.Timestamp(date))
+
+    def window_rows(self, origin):
+        """Long-table rows of the HORIZON days after `origin`."""
+        f = self.features
+        return f.date.between(origin + DAY, origin + HORIZON * DAY)
+
+    def dead_series(self, origin, days=56):
+        """Series with no sales in the `days` before `origin` (as known at the origin): forecast zero."""
+        o = self.pos(origin)
+        recent = self.y[o - days + 1:o + 1]
+        return np.nansum(recent, axis=0) == 0
+
+    def to_long(self, origin, pred_wide):
+        """Map a (HORIZON × series) prediction matrix onto the long rows of the window."""
+        rows = self.features.loc[self.window_rows(origin), ["date", "store_nbr", "family"]]
+        h = (rows.date - origin).dt.days.to_numpy() - 1
+        col = self.series.get_indexer(pd.MultiIndex.from_arrays([rows.store_nbr.astype(int), rows.family.astype(str)]))
+        return pd.Series(pred_wide[h, col], index=rows.index)
+
+    def apply_dead(self, origin, pred):
+        """Force zero for series that sold nothing recently (pred is a long Series of the window)."""
+        rows = self.features.loc[pred.index, ["store_nbr", "family"]]
+        col = self.series.get_indexer(pd.MultiIndex.from_arrays([rows.store_nbr.astype(int), rows.family.astype(str)]))
+        out = pred.copy()
+        out[self.dead_series(origin)[col]] = 0.0
+        return out
+
+
+# ---------------------------------------------------------------- naive baselines (Géron ch.15)
+
+def naive_last_value(p: Panel, origin):
+    """Repeat the last known value of each series."""
+    hist = pd.DataFrame(p.y[:p.pos(origin) + 1]).ffill().to_numpy()[-1]
+    return p.to_long(origin, np.tile(np.nan_to_num(hist), (HORIZON, 1)))
+
+
+def naive_seasonal(p: Panel, origin):
+    """Repeat the last observed week: day t gets the value of the same weekday in the last known week."""
+    o = p.pos(origin)
+    hist = pd.DataFrame(p.y[:o + 1]).ffill().to_numpy()
+    pred = np.stack([hist[o - 7 + 1 + (h % 7)] for h in range(HORIZON)])
+    return p.to_long(origin, np.nan_to_num(pred))
+
+
+# ---------------------------------------------------------------- tabular models
+
+LGB_PARAMS = dict(objective="regression", learning_rate=0.05, num_leaves=127, min_child_samples=100,
+                  feature_fraction=0.8, bagging_fraction=0.8, bagging_freq=1, lambda_l2=1.0,
+                  n_estimators=800, verbose=-1, n_jobs=-1, random_state=42)
+
+
+def train_rows(p: Panel, origin, start=TRAIN_START):
+    f = p.features
+    rows = (f.split == "train") & f.y.notna() & f.date.between(start, origin)
+    col = p.series.get_indexer(pd.MultiIndex.from_arrays([f.store_nbr.astype(int), f.family.astype(str)]))
+    return rows & ~p.dead_series(origin)[col]
+
+
+def fit_predict_lgbm(p: Panel, origin, cols=None, params=None, start=TRAIN_START):
+    import lightgbm as lgb
+    cols = cols or p.selected
+    tr = train_rows(p, origin, start=start)
+    model = lgb.LGBMRegressor(**(params or LGB_PARAMS)).fit(p.features.loc[tr, cols], p.features.loc[tr, "y"])
+    rows = p.window_rows(origin)
+    return pd.Series(model.predict(p.features.loc[rows, cols]), index=p.features.index[rows]), model
+
+
+def fit_predict_linear(p: Panel, origin, cols=None, start=pd.Timestamp("2016-06-01")):
+    """Ridge regression on the same features (one-hot categoricals, imputed and scaled numerics)."""
+    from sklearn.compose import ColumnTransformer
+    from sklearn.impute import SimpleImputer
+    from sklearn.linear_model import Ridge
+    from sklearn.pipeline import make_pipeline
+    from sklearn.preprocessing import OneHotEncoder, StandardScaler
+
+    cols = cols or p.selected
+    cats = [c for c in cols if str(p.features[c].dtype) == "category"]
+    nums = [c for c in cols if c not in cats]
+    model = make_pipeline(
+        ColumnTransformer([("cat", OneHotEncoder(handle_unknown="ignore"), cats),
+                           ("num", make_pipeline(SimpleImputer(strategy="median"), StandardScaler()), nums)]),
+        Ridge(alpha=1.0),
+    )
+    tr = train_rows(p, origin, start=start)
+    model.fit(p.features.loc[tr, cols], p.features.loc[tr, "y"])
+    rows = p.window_rows(origin)
+    return pd.Series(model.predict(p.features.loc[rows, cols]), index=p.features.index[rows])
+
+
+def fit_predict_sarima(p: Panel, origin, series_cols, history_days=730):
+    """SARIMAX(0,1,1)(0,1,1)_7 per series with promotions as a known exogenous input."""
+    import warnings
+    from statsmodels.tsa.statespace.sarimax import SARIMAX
+
+    o = p.pos(origin)
+    pred = np.full((HORIZON, len(p.series)), np.nan, dtype="float32")
+    failures = 0
+    for c in series_cols:
+        y = p.y[o - history_days + 1:o + 1, c].astype(float)
+        exog = p.promo[o - history_days + 1:o + 1, c:c + 1].astype(float)
+        exog_future = p.promo[o + 1:o + 1 + HORIZON, c:c + 1].astype(float)
+        try:
+            with warnings.catch_warnings():
+                warnings.simplefilter("ignore")
+                res = SARIMAX(y, exog=exog if exog.std() > 0 else None, order=(0, 1, 1),
+                              seasonal_order=(0, 1, 1, 7)).fit(disp=False)
+                pred[:, c] = res.forecast(HORIZON, exog=exog_future if exog.std() > 0 else None)
+        except Exception:  # non-convergence on a degenerate series: fall back to the seasonal naive
+            failures += 1
+            hist = pd.Series(y).ffill().fillna(0).to_numpy()
+            pred[:, c] = [hist[-7 + (h % 7)] for h in range(HORIZON)]
+    return pred, failures
+
+
+# ---------------------------------------------------------------- origin-anchored multi-horizon LightGBM
+
+def origin_features(p: Panel, origin):
+    """One row per (series, horizon h=1..16): features known at `origin`, target = y at origin + h.
+
+    Unlike the ≥16-day lags in `03`, every statistic here uses *all* data up to the origin, and the horizon
+    is a feature, so day 1 can use yesterday's sales. No value after the origin is ever read, except
+    planned covariates (promotions, holidays, calendar) of the target day.
+    """
+    o, S, H = p.pos(origin), len(p.series), HORIZON
+    y = p.y[:o + 1]
+
+    def mean(days):
+        return np.nanmean(y[-days:], axis=0)
+
+    stats = {f"mean_{d}": mean(d) for d in (3, 7, 14, 28, 56, 112)}
+    stats["std_28"] = np.nanstd(y[-28:], axis=0)
+    stats["zero_share_56"] = np.nanmean(np.where(np.isnan(y[-56:]), np.nan, y[-56:] == 0), axis=0)
+    stats["last_value"] = pd.DataFrame(y[-28:]).ffill().to_numpy()[-1]
+    stats["promo_mean_28"] = p.promo[o - 27:o + 1].mean(axis=0)
+    stats["promo_sum_next_16"] = p.promo[o + 1:o + 1 + H].sum(axis=0)
+
+    # Same weekday as the target day: the last 4 and 8 occurrences up to the origin.
+    weekday_means = {}
+    for weeks in (4, 8):
+        per_offset = np.stack([np.nanmean(y[[o - j - 7 * m for m in range(weeks)]], axis=0) for j in range(7)])
+        weekday_means[weeks] = per_offset  # row j: dates o-j, o-j-7, ...
+    h = np.arange(1, H + 1)
+    j = 7 * np.ceil(h / 7).astype(int) - h  # offset of the last same-weekday date before the origin
+
+    rows = {name: np.tile(v, H) for name, v in stats.items()}  # layout: horizon-major, then series
+    for weeks, per_offset in weekday_means.items():
+        rows[f"weekday_mean_{weeks}w"] = per_offset[j].ravel()
+    rows["weekday_effect_8w"] = rows["weekday_mean_8w"] - rows["mean_56"]
+    target_days = p.dates[o + 1:o + 1 + H]
+    rows["horizon"] = np.repeat(h, S)
+    rows["dayofweek"] = np.repeat(target_days.dayofweek, S)
+    rows["dayofmonth"] = np.repeat(target_days.day, S)
+    rows["onpromotion_log"] = p.promo[o + 1:o + 1 + H].ravel()
+    rows["dayofyear"] = np.repeat(target_days.dayofyear, S)
+    promo_ext = np.vstack([np.zeros((1, S), "float32"), p.promo, np.zeros((1, S), "float32")])  # pad both ends
+    rows["promo_prev_day"] = promo_ext[o + 1:o + 1 + H].ravel()
+    rows["promo_next_day"] = promo_ext[o + 3:o + 3 + H].ravel()
+    rows["holiday_national"] = p.holiday[o + 1:o + 1 + H].ravel()
+    hol = np.vstack([p.holiday, np.zeros((1, S), "float32")])
+    rows["day_before_national_holiday"] = hol[o + 2:o + 2 + H].ravel()
+    rows["day_after_national_holiday"] = hol[o:o + H].ravel()
+    df = pd.DataFrame(rows).astype("float32")
+    df["store_nbr"] = pd.Categorical(np.tile(p.series.get_level_values(0), H), categories=np.unique(p.series.get_level_values(0)))
+    df["family"] = pd.Categorical(np.tile(p.series.get_level_values(1), H), categories=np.unique(p.series.get_level_values(1)))
+    df["col"] = np.tile(np.arange(S), H)
+    df["y"] = p.y[o + 1:o + 1 + H].ravel() if o + H < len(p.dates) else np.nan
+    df["dead"] = np.tile(p.dead_series(origin), H)
+    return df
+
+
+ORIGIN_FEATURES = None  # filled on first use: every column of origin_features except bookkeeping
+
+
+def fit_predict_lgbm_origin(p: Panel, origin, n_origins=52, params=None, return_model=False):
+    """Train on weekly origins before `origin` (targets fully known), predict the 16 days after `origin`."""
+    import lightgbm as lgb
+    global ORIGIN_FEATURES
+    origins = [origin - 7 * (k + 3) * DAY for k in range(n_origins)]  # same weekday, targets end before origin
+    train = pd.concat([origin_features(p, o) for o in origins if o - 112 * DAY >= TRAIN_START], ignore_index=True)
+    train = train[train.y.notna() & ~train.dead]
+    ORIGIN_FEATURES = [c for c in train.columns if c not in ("col", "y", "dead")]
+    model = lgb.LGBMRegressor(**(params or LGB_PARAMS)).fit(train[ORIGIN_FEATURES], train.y)
+    test = origin_features(p, origin)
+    pred = model.predict(test[ORIGIN_FEATURES]).reshape(HORIZON, len(p.series))
+    out = p.to_long(origin, pred)
+    return (out, model) if return_model else out
+
+
+# ---------------------------------------------------------------- neural networks (Géron ch.15)
+
+def _past_inputs(p: Panel, y, o, cols):
+    """(n, PAST, 3) window ending at position o: level-normalized y, missing flag, promotion."""
+    win = y[o - PAST + 1:o + 1][:, cols].T
+    missing = np.isnan(win)
+    mu = np.nan_to_num(np.nanmean(np.where(missing, np.nan, win), axis=1))
+    past = np.stack([np.where(missing, 0, win - mu[:, None]), missing.astype("float32"),
+                     p.promo[o - PAST + 1:o + 1][:, cols].T], axis=-1)
+    return past.astype("float32"), mu.astype("float32")
+
+
+def _future_inputs(p: Panel, o, cols, horizon):
+    """(n, horizon, 9) known covariates of the target days: promotion, national holiday, weekday one-hot."""
+    dow = np.eye(7, dtype="float32")[p.dates[o + 1:o + 1 + horizon].dayofweek]
+    promo = p.promo[o + 1:o + 1 + horizon][:, cols].T[..., None]
+    hol = p.holiday[o + 1:o + 1 + horizon][:, cols].T[..., None]
+    return np.concatenate([promo, hol, np.broadcast_to(dow, (len(cols), horizon, 7))], axis=-1).astype("float32")
+
+
+def make_windows(p: Panel, origins, horizon=HORIZON, series_frac=1.0, seed=42):
+    """Training samples: for each origin and series, past window, future covariates, ids and target."""
+    rng = np.random.default_rng(seed)
+    parts = []
+    for origin in origins:
+        o = p.pos(origin)
+        alive = np.flatnonzero(~p.dead_series(origin))
+        if series_frac < 1:
+            alive = rng.choice(alive, int(len(alive) * series_frac), replace=False)
+        past, mu = _past_inputs(p, p.y, o, alive)
+        target = p.y[o + 1:o + 1 + horizon][:, alive].T - mu[:, None]
+        keep = np.isfinite(target).any(axis=1)
+        parts.append((past[keep], _future_inputs(p, o, alive, horizon)[keep], p.store_idx[alive][keep],
+                      p.family_idx[alive][keep], target[keep]))
+    return [np.concatenate(x) for x in zip(*parts)]
+
+
+def masked_mse(y_true, y_pred):
+    import tensorflow as tf
+    mask = tf.math.is_finite(y_true)
+    diff = tf.where(mask, y_pred - tf.where(mask, y_true, 0.0), 0.0)
+    return tf.reduce_sum(diff ** 2) / tf.maximum(tf.reduce_sum(tf.cast(mask, tf.float32)), 1.0)
+
+
+def build_network(p: Panel, kind="gru", horizon=HORIZON):
+    """Sequence-to-vector network: encode the past, add known future covariates, output `horizon` days.
+
+    kind="gru": recurrent encoder. kind="wavenet": stack of dilated causal 1D convolutions (Géron's WaveNet).
+    """
+    import tensorflow as tf
+    from tensorflow.keras import layers
+
+    past_in = layers.Input((PAST, 3), name="past")
+    fut_in = layers.Input((horizon, 9), name="future")
+    store_in = layers.Input((), dtype="int32", name="store")
+    fam_in = layers.Input((), dtype="int32", name="family")
+    if kind == "gru":
+        h = layers.GRU(64)(past_in)
+    else:
+        x = past_in
+        for rate in (1, 2, 4, 8, 16, 1, 2, 4, 8, 16):
+            x = layers.Conv1D(32, 2, padding="causal", dilation_rate=rate, activation="relu")(x)
+        h = layers.Flatten()(x[:, -7:])
+    z = layers.Concatenate()([h, layers.Flatten()(fut_in),
+                              layers.Embedding(p.n_stores, 4)(store_in), layers.Embedding(p.n_families, 4)(fam_in)])
+    z = layers.Dense(128, activation="relu")(z)
+    out = layers.Dense(horizon)(z)
+    model = tf.keras.Model([past_in, fut_in, store_in, fam_in], out)
+    model.compile(optimizer=tf.keras.optimizers.Adam(1e-3), loss=masked_mse)
+    return model
+
+
+def fit_network(p: Panel, origin, kind="gru", horizon=HORIZON, epochs=8, n_origins=100, series_frac=1.0, seed=42):
+    """Train on weekly origins (aligned with `origin`'s weekday) whose targets end before `origin`."""
+    import tensorflow as tf
+    tf.keras.utils.set_random_seed(seed)
+    step = 7 if horizon == HORIZON else 1
+    # Weekly origins must share the forecast origin's weekday, or output step k maps to a different weekday
+    # in training than at prediction time. 21 days is the smallest multiple of 7 covering the 16-day targets.
+    first = origin - (7 * int(np.ceil(horizon / 7)) if step == 7 else horizon) * DAY
+    origins = [first - k * step * DAY for k in range(n_origins)]
+    origins = [o for o in origins if o - (PAST - 1) * DAY >= TRAIN_START]
+    past, fut, st, fam, target = make_windows(p, origins, horizon, series_frac, seed)
+    val = np.zeros(len(target), bool)
+    n_val = len(target) // 20
+    val[:n_val] = True  # windows of the most recent origins (built first) are the early-stopping set
+    model = build_network(p, kind, horizon)
+    model.fit([past[~val], fut[~val], st[~val], fam[~val]], target[~val], batch_size=512, epochs=epochs, verbose=0,
+              validation_data=([past[val], fut[val], st[val], fam[val]], target[val]),
+              callbacks=[tf.keras.callbacks.EarlyStopping(patience=2, restore_best_weights=True)])
+    return model
+
+
+def predict_network(p: Panel, model, origin):
+    """Direct multi-step forecast (all HORIZON days at once)."""
+    o, cols = p.pos(origin), np.arange(len(p.series))
+    past, mu = _past_inputs(p, p.y, o, cols)
+    out = model.predict([past, _future_inputs(p, o, cols, HORIZON), p.store_idx, p.family_idx],
+                        batch_size=4096, verbose=0)
+    return p.to_long(origin, (out + mu[:, None]).T)
+
+
+def predict_autoregressive(p: Panel, model, origin):
+    """One step at a time, feeding each prediction back as input (Géron's autoregressive strategy)."""
+    o, cols = p.pos(origin), np.arange(len(p.series))
+    y = p.y.copy()
+    y[o + 1:] = np.nan
+    for k in range(HORIZON):
+        past, mu = _past_inputs(p, y, o + k, cols)
+        step = model.predict([past, _future_inputs(p, o + k, cols, 1), p.store_idx, p.family_idx],
+                             batch_size=4096, verbose=0)[:, 0] + mu
+        y[o + k + 1] = step
+    return p.to_long(origin, y[o + 1:o + 1 + HORIZON])

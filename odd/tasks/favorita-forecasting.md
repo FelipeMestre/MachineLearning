@@ -8,6 +8,7 @@ Branch: claude/forecast-projects-check-f92a1a · Delivery: ask-on-risk · Runner
 - S1: "Quiero hacer otro proyecto de forecast, que involucre tratamiento de datos, seleccion de features, analisis de estacionalidad, limpieza de los datos y preparacion de los mismos."
 - S2: "Y luego testear bien el modelo en base los conceptos del libro." (Géron, Hands-On ML, ch.15)
 - S3: "Que sea lo más impresionante posible para un recruiter".
+- S5: "SEgui el proceso, todas las etapas. Y despues segui iterando y probando hasta que obtengas un buen resultado". Success bar (assumption): clearly beat the T4 ensemble on a multi-window backtest. Kaggle submission only with the user's explicit OK.
 - S4: Data: Kaggle `store-sales-time-series-forecasting` ("Si, trabajemos con favorita"). Raw data stays out of git (`data/` is ignored).
 
 ## Tasks
@@ -20,6 +21,7 @@ Branch: claude/forecast-projects-check-f92a1a · Delivery: ask-on-risk · Runner
 | T4 | S2 | Models: naive, SARIMA, linear, GBM, RNN, multi-step | inline | pending | |
 | T5 | S2 | Time-based backtesting and evaluation (RMSLE) | inline | pending | |
 | T6 | S3 | README with results and Kaggle submission | inline | pending | |
+| T7 | S5 | Iterate on models until the backtest result is good | inline | pending | |
 
 ## Log
 
@@ -29,3 +31,4 @@ Branch: claude/forecast-projects-check-f92a1a · Delivery: ask-on-risk · Runner
 - L4 (2026-12-02): T1 done. Notebook runs on the `tensorflow` conda kernel (TF 2.21, pandas 3.0; statsmodels and lightgbm missing). Store 36 also opens late (2013-05-09). 222,552 pre-opening rows dropped; 802 closed store-days flagged; 118 open store-days lack a transactions record. Next: T2 seasonality.
 - L5 (2026-12-02): "Sí, instalalos". statsmodels 0.15 + lightgbm 4.7 installed in the tensorflow env (lightgbm needed conda-forge llvm-openmp). T2 found recording gaps: 10 families missing and 3 partly recorded (BEVERAGES 0.53x) in 22 systemic months; fixed in T1 as is_unrecorded. After the fix, weekly strength is 0.86 (was 0.59) and yearly 0.71 (was 0.34). Month start is +20%, the 15th -1%. National holidays +23%. Oil shows no relation in changes. SARIMA starting point (0,1,1)(0,1,1)7. Next: T3 features.
 - L6 (2026-12-02): "Sí, seguí". T3 done. Every past-sales feature is lagged >=16 days. Single-group ablation was misleading because lags and rolling are redundant, so selection uses backward group elimination plus a permutation trim confirmed by CV. CV RMSLE went from 0.4114 (38 features) to 0.4057 (24); the seasonal naive scores 0.643. Oil, lags and transactions were dropped (oil hurts by 0.0037). Selection used only 2 folds; T5 must re-check with more windows. Next: T4 models.
+- L7 (2026-12-02): "SEgui el proceso, todas las etapas. Y despues segui iterando y probando hasta que obtengas un buen resultado". favorita.py holds the shared model code. TF must be imported before pandas (deadlock otherwise). LightGBM scores 0.4008 on the holdout (origin 2017-07-30).
