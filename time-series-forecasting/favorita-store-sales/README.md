@@ -21,10 +21,12 @@ never used to select features or compare models:
 | LightGBM, lags ≥ 16 days | 0.390 | -27% |
 | LightGBM + XGBoost, two views (4 models) | 0.383 | -28.5% |
 | + cross-series and promotion-history features | 0.382 | -28.7% |
-| **+ recursive per-family models (final, 9 models)** | **0.379** | **-29.3%** |
+| + recursive per-family models (9 models) | 0.3791 | -29.3% |
+| **+ sequence-to-sequence GRU (final, 10 models)** | **0.3783** | **-29.4%** |
 
 Each row beats the one above it in all five windows. On a single holdout (2017-07-31 → 08-15) the other model
-families scored: SARIMA(0,1,1)(0,1,1)₇ 0.509 (150-series sample), ridge 0.512, GRU 0.446, WaveNet 0.436.
+families scored: SARIMA(0,1,1)(0,1,1)₇ 0.509 (150-series sample), ridge 0.512, GRU 0.446, WaveNet 0.436. On the
+backtest, the sequence-to-sequence GRU alone scores 0.393, the best neural network of the project.
 
 Lower is better; the metric is RMSLE, the competition metric. Every number comes from forecasting days the model
 never saw, with models trained only on data available at the forecast origin.
@@ -46,7 +48,9 @@ correlation only exists between the *levels* of two opposite trends; month-to-mo
 model agreed: adding oil features made the out-of-time error worse, so they were dropped. A final test gave oil
 every advantage: added to the winning models, even the *actual* oil price of each forecast day (which Kaggle ships
 and the top notebooks use) left the backtest unchanged (0.3791 without oil, 0.3798 with it), because over 16 days
-oil moves a few percent while grocery demand does not react. The same discipline
+oil moves a few percent while grocery demand does not react. The 2016 earthquake got the same test: masking the
+month of donations from training made every model worse (0.3807), because that month also held Mother's Day 2016,
+and the models then missed Mother's Day 2017. The same discipline
 corrected two of my own assumptions: the payday effect is asymmetric (days 1–5 of the month sell +20%, the
 mid-month payday does nothing), and school supplies peak twice a year because Ecuador has two school calendars.
 
@@ -84,6 +88,7 @@ Two examples documented in the notebooks:
 
 | Notebook | What it does |
 |---|---|
+| [00_data_structure](00_data_structure.ipynb) | The business problem, the raw files and how they join, and how oil relates to sales by chain, region, store and family, read against Ecuador's 2014–2017 crisis |
 | [01_data_cleaning](01_data_cleaning.ipynb) | Calendar gaps, store closures and openings, recording gaps, oil imputation, holiday transfers per store |
 | [02_seasonality_analysis](02_seasonality_analysis.ipynb) | MSTL decomposition (weekly + yearly), paydays, holidays, per-family calendars, the oil trap, ADF and ACF/PACF |
 | [03_feature_engineering](03_feature_engineering.ipynb) | Horizon-safe features, leakage assertions, backward group elimination and permutation importance |
@@ -91,6 +96,8 @@ Two examples documented in the notebooks:
 | [05_backtest_and_final_forecast](05_backtest_and_final_forecast.ipynb) | Rolling-origin backtest of hyperparameter configurations and XGBoost; first final forecast |
 | [06_iteration2_and_final_forecast](06_iteration2_and_final_forecast.ipynb) | Ideas from the top Kaggle notebooks tested on the same backtest; final forecast and submission files |
 | [07_oil_experiment](07_oil_experiment.ipynb) | The winning models retrained with oil, known at the origin and as an oracle of the forecast days |
+| [08_seq2seq_rnn](08_seq2seq_rnn.ipynb) | Sequence-to-sequence GRU, alone and added to the ensemble; final forecast and submission files |
+| [09_earthquake_experiment](09_earthquake_experiment.ipynb) | The winning models retrained with the April 2016 earthquake masked and imputed |
 
 Shared modeling code lives in [`favorita.py`](favorita.py), so the backtest and the final forecast run exactly the
 models compared in `04`.
@@ -103,7 +110,9 @@ unzip data/store-sales-time-series-forecasting.zip -d data
 ```
 
 Then run the notebooks in order (Python 3.11, pandas 3, LightGBM 4.7, statsmodels 0.15, TensorFlow 2.21).
-`03`, `05` and `06` take about 20, 70 and 90 minutes on a laptop CPU (`06` caches its backtest forecasts).
+`03`, `05` and `06` take about 20, 70 and 90 minutes on a laptop CPU (`06` caches its backtest forecasts); `08`
+and `09` take about 1 and 2 hours. From `08` on, every trained model is saved under `data/models` and reused, so a
+rerun trains nothing.
 
 On macOS, import TensorFlow before pandas (the notebooks do it by importing `favorita` first): loading pyarrow
 first made the first Keras `fit` hang.

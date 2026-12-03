@@ -12,6 +12,7 @@ import numpy as np
 import pandas as pd
 
 DATA = Path("data/processed")
+MODELS = Path("data/models")  # every trained model, see stored(); git-ignored with the rest of data/
 HORIZON = 16
 PAST = 56  # days of history the neural networks see
 TRAIN_START = pd.Timestamp("2015-06-01")  # every family is recorded from here on
@@ -20,6 +21,32 @@ RAW = Path("data")
 # National holidays with their own effect (Kaggle notebooks found these matter more than a generic flag).
 NAMED_HOLIDAYS = {"navidad": "navidad", "mothers_day": "dia de la madre", "football": "mundial|futbol",
                   "earthquake": "terremoto", "new_year": "primer dia del ano"}
+
+
+def stored(name, fit):
+    """The model saved as `name`, or `fit()` it and save it first, so no notebook trains the same model twice.
+
+    `name` must identify everything the model depends on (component, variant, origin, seed), for example
+    "09/donations/recursive_63/2016-08-15". Keras models use their own format, everything else joblib.
+    Files are written under a temporary name and renamed, so an interrupted run never leaves a broken model.
+    """
+    import joblib
+    keras_path, path = MODELS / f"{name}.keras", MODELS / f"{name}.joblib"
+    if keras_path.exists():
+        return tf.keras.models.load_model(keras_path, custom_objects={"masked_mse": masked_mse})
+    if path.exists():
+        return joblib.load(path)
+    model = fit()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    if isinstance(model, tf.keras.Model):
+        tmp = keras_path.with_name(keras_path.stem + ".partial.keras")
+        model.save(tmp)
+        tmp.rename(keras_path)
+    else:
+        tmp = path.with_suffix(".partial")
+        joblib.dump(model, tmp)
+        tmp.rename(path)
+    return model
 
 
 def group_mean(values, groups):
@@ -72,6 +99,15 @@ class Panel:
                                .astype("float32") for name, pat in NAMED_HOLIDAYS.items()}
         oil = pd.read_parquet(DATA / "oil_daily.parquet").set_index("date").oil
         self.oil = np.log(oil.reindex(self.dates).ffill().bfill()).to_numpy("float32")  # known to 2017-08-31
+        self.exclude = None  # optional (date × series) mask of days never used as training targets (see 09)
+
+    def row_positions(self):
+        """Date and series position of every row of `features` (cached)."""
+        if not hasattr(self, "_row_pos"):
+            f = self.features
+            self._row_pos = (self.dates.get_indexer(f.date), self.series.get_indexer(
+                pd.MultiIndex.from_arrays([f.store_nbr.astype(int), f.family.astype(str)])))
+        return self._row_pos
 
     def pos(self, date):
         return self.dates.get_loc(pd.Timestamp(date))
@@ -101,6 +137,52 @@ class Panel:
         out = pred.copy()
         out[self.dead_series(origin)[col]] = 0.0
         return out
+
+
+# ---------------------------------------------------------------- one-off events (09)
+
+LAG_VIEW_ROLLING = ["mean_7", "mean_14", "mean_28", "mean_56", "mean_112", "std_28", "same_weekday_mean_4w",
+                    "zero_share_56"]
+
+
+def lag_view_rolling(y, dates):
+    """The rolling features of `03` (built from sales lagged ≥ 16 days), recomputed from a wide y matrix."""
+    y_w = pd.DataFrame(y, index=dates)
+    base = y_w.shift(HORIZON)
+    out = {f"mean_{w}": base.rolling(w, min_periods=max(2, w // 4)).mean() for w in (7, 14, 28, 56, 112)}
+    out["std_28"] = base.rolling(28, min_periods=7).std()
+    out["same_weekday_mean_4w"] = (pd.concat([y_w.shift(lag) for lag in (21, 28, 35, 42)])
+                                   .groupby(level=0).mean().reindex(dates))
+    out["zero_share_56"] = (base == 0).astype("float32").where(base.notna()).rolling(56, min_periods=14).mean()
+    return {name: w.to_numpy("float32") for name, w in out.items()}
+
+
+def without_event(p: Panel, windows):
+    """A copy of `p` in which one-off events no longer teach the models anything; `p` is left unchanged.
+
+    `windows` maps a (start, end) pair of dates to a boolean mask over `p.series`. Inside each window the days
+    are (1) never used as training targets (`exclude`), and (2) replaced, as inputs of later days, by an estimate
+    of a normal day: per series and weekday, a straight line from the mean of the 4 same-weekday days before the
+    window to the mean of the 4 after it. Days that were missing (store closed) stay missing.
+    """
+    import copy
+    q = copy.copy(p)
+    q.y, q.exclude = p.y.copy(), np.zeros(p.y.shape, dtype=bool)
+    for (start, end), series_mask in windows.items():
+        a, b, cols = p.pos(start), p.pos(end), np.flatnonzero(series_mask)
+        for t in range(a, b + 1):
+            kb, ka = (t - a) // 7 + 1, (b - t) // 7 + 1  # first same weekday outside the window, each side
+            before = np.nanmean(p.y[[t - 7 * (kb + m) for m in range(4)]][:, cols], axis=0)
+            after = np.nanmean(p.y[[t + 7 * (ka + m) for m in range(4)]][:, cols], axis=0)
+            w = (t - a + 1) / (b - a + 2)
+            est = np.where(np.isnan(before), after, np.where(np.isnan(after), before, (1 - w) * before + w * after))
+            q.y[t, cols] = np.where(np.isnan(p.y[t, cols]), np.nan, est)
+            q.exclude[t, cols] = True
+    q.features = p.features.copy(deep=False)  # copy-on-write: p.features is not touched
+    date_pos, col = p.row_positions()
+    for name, wide in lag_view_rolling(q.y, p.dates).items():
+        q.features[name] = wide[date_pos, col]
+    return q
 
 
 # ---------------------------------------------------------------- naive baselines (Géron ch.15)
@@ -144,17 +226,29 @@ def make_regressor(params=None):
 def train_rows(p: Panel, origin, start=TRAIN_START):
     f = p.features
     rows = (f.split == "train") & f.y.notna() & f.date.between(start, origin)
-    col = p.series.get_indexer(pd.MultiIndex.from_arrays([f.store_nbr.astype(int), f.family.astype(str)]))
-    return rows & ~p.dead_series(origin)[col]
+    date_pos, col = p.row_positions()
+    rows &= ~p.dead_series(origin)[col]
+    if p.exclude is not None:
+        rows &= ~p.exclude[date_pos, col]
+    return rows
 
 
-def fit_predict_lgbm(p: Panel, origin, cols=None, params=None, start=TRAIN_START):
+def fit_lgbm(p: Panel, origin, cols=None, params=None, start=TRAIN_START):
     """Gradient boosting on the ≥16-day-lag features of `03` (LightGBM, or XGBoost via params)."""
     cols = cols or p.selected
     tr = train_rows(p, origin, start=start)
-    model = make_regressor(params).fit(p.features.loc[tr, cols], p.features.loc[tr, "y"])
+    return make_regressor(params).fit(p.features.loc[tr, cols], p.features.loc[tr, "y"])
+
+
+def predict_lgbm(p: Panel, model, origin, cols=None):
+    cols = cols or p.selected
     rows = p.window_rows(origin)
-    return pd.Series(model.predict(p.features.loc[rows, cols]), index=p.features.index[rows]), model
+    return pd.Series(model.predict(p.features.loc[rows, cols]), index=p.features.index[rows])
+
+
+def fit_predict_lgbm(p: Panel, origin, cols=None, params=None, start=TRAIN_START):
+    model = fit_lgbm(p, origin, cols, params, start)
+    return predict_lgbm(p, model, origin, cols), model
 
 
 def fit_predict_linear(p: Panel, origin, cols=None, start=pd.Timestamp("2016-06-01")):
@@ -292,6 +386,8 @@ def origin_features(p: Panel, origin, extra=False, oil=None):
     df["family"] = pd.Categorical(np.tile(p.series.get_level_values(1), H), categories=np.unique(p.series.get_level_values(1)))
     df["col"] = np.tile(np.arange(S), H)
     df["y"] = p.y[o + 1:o + 1 + H].ravel() if o + H < len(p.dates) else np.nan
+    if p.exclude is not None and o + H < len(p.dates):
+        df.loc[p.exclude[o + 1:o + 1 + H].ravel(), "y"] = np.nan
     df["dead"] = np.tile(p.dead_series(origin), H)
     return df
 
@@ -299,18 +395,27 @@ def origin_features(p: Panel, origin, extra=False, oil=None):
 ORIGIN_FEATURES = None  # filled on first use: every column of origin_features except bookkeeping
 
 
-def fit_predict_lgbm_origin(p: Panel, origin, n_origins=52, params=None, return_model=False, extra=False, oil=None):
-    """Train on weekly origins before `origin` (targets fully known), predict the 16 days after `origin`."""
+def fit_lgbm_origin(p: Panel, origin, n_origins=52, params=None, extra=False, oil=None):
+    """Train on weekly origins before `origin` (targets fully known)."""
     global ORIGIN_FEATURES
     origins = [origin - 7 * (k + 3) * DAY for k in range(n_origins)]  # same weekday, targets end before origin
     train = pd.concat([origin_features(p, o, extra, oil) for o in origins if o - 112 * DAY >= TRAIN_START],
                       ignore_index=True)
     train = train[train.y.notna() & ~train.dead]
     ORIGIN_FEATURES = [c for c in train.columns if c not in ("col", "y", "dead")]
-    model = make_regressor(params).fit(train[ORIGIN_FEATURES], train.y)
+    return make_regressor(params).fit(train[ORIGIN_FEATURES], train.y)
+
+
+def predict_lgbm_origin(p: Panel, model, origin, extra=False, oil=None):
+    """Predict the 16 days after `origin` (extra and oil must match the ones the model was trained with)."""
     test = origin_features(p, origin, extra, oil)
-    pred = model.predict(test[ORIGIN_FEATURES]).reshape(HORIZON, len(p.series))
-    out = p.to_long(origin, pred)
+    cols = [c for c in test.columns if c not in ("col", "y", "dead")]
+    return p.to_long(origin, model.predict(test[cols]).reshape(HORIZON, len(p.series)))
+
+
+def fit_predict_lgbm_origin(p: Panel, origin, n_origins=52, params=None, return_model=False, extra=False, oil=None):
+    model = fit_lgbm_origin(p, origin, n_origins, params, extra, oil)
+    out = predict_lgbm_origin(p, model, origin, extra, oil)
     return (out, model) if return_model else out
 
 
@@ -339,8 +444,8 @@ def _recursive_rows(p: Panel, y, t, cols, lags, oil=None, o=None):
     return np.concatenate([lag, np.stack(known, axis=-1)], axis=1).astype("float32")
 
 
-def fit_predict_recursive(p: Panel, origin, lags=63, train_days=730, params=None, oil=None):
-    """One model per family, trained one step ahead, then rolled forward 16 times feeding its own predictions.
+def fit_recursive(p: Panel, origin, lags=63, train_days=730, params=None, oil=None):
+    """One model per family, trained one step ahead (rolled forward 16 times by predict_recursive).
 
     This is the strategy of the best public Kaggle notebooks (Darts LightGBMModel with output_chunk_length=1).
     """
@@ -348,9 +453,9 @@ def fit_predict_recursive(p: Panel, origin, lags=63, train_days=730, params=None
     o = p.pos(origin)
     y = p.y.copy()
     y[o + 1:] = np.nan
-    pred = np.full((HORIZON, len(p.series)), np.nan, dtype="float32")
     dead = p.dead_series(origin)
     store_feature = lags + 9  # column index of the store id in _recursive_rows
+    models = {}
     for f in range(p.n_families):
         cols = np.flatnonzero((p.family_idx == f) & ~dead)
         if len(cols) == 0:
@@ -359,13 +464,31 @@ def fit_predict_recursive(p: Panel, origin, lags=63, train_days=730, params=None
         X = np.concatenate([_recursive_rows(p, y, t, cols, lags, oil, o) for t in targets])
         target = np.concatenate([y[t, cols] for t in targets])
         keep = np.isfinite(target)
-        model = lgb.LGBMRegressor(**(params or RECURSIVE_PARAMS)).fit(
+        if p.exclude is not None:
+            keep &= ~np.concatenate([p.exclude[t, cols] for t in targets])
+        models[f] = lgb.LGBMRegressor(**(params or RECURSIVE_PARAMS)).fit(
             X[keep], target[keep], categorical_feature=[store_feature])
+    return {"lags": lags, "oil": oil, "models": models}
+
+
+def predict_recursive(p: Panel, fitted, origin):
+    """Roll the per-family models forward 16 days, feeding each day's prediction to the next."""
+    lags, oil, o = fitted["lags"], fitted["oil"], p.pos(origin)
+    y = p.y.copy()
+    y[o + 1:] = np.nan
+    pred = np.full((HORIZON, len(p.series)), np.nan, dtype="float32")
+    dead = p.dead_series(origin)
+    for f, model in fitted["models"].items():
+        cols = np.flatnonzero((p.family_idx == f) & ~dead)
         for h in range(1, HORIZON + 1):
             step = np.clip(model.predict(_recursive_rows(p, y, o + h, cols, lags, oil, o)), 0, None)
             y[o + h, cols] = step
             pred[h - 1, cols] = step
     return p.to_long(origin, np.nan_to_num(pred))
+
+
+def fit_predict_recursive(p: Panel, origin, lags=63, train_days=730, params=None, oil=None):
+    return predict_recursive(p, fit_recursive(p, origin, lags, train_days, params, oil), origin)
 
 
 # ---------------------------------------------------------------- neural networks (Géron ch.15)
@@ -468,6 +591,90 @@ def predict_network(p: Panel, model, origin):
     out = model.predict([past, _future_inputs(p, o, cols, HORIZON), p.store_idx, p.family_idx],
                         batch_size=4096, verbose=0)
     return p.to_long(origin, (out + mu[:, None]).T)
+
+
+SEQ_STEPS = 56  # time steps the sequence-to-sequence network unrolls over
+LEVEL_DAYS = 28  # trailing window of the per-step level used to normalize
+
+
+def _seq_inputs(p: Panel, y, o, cols, steps=SEQ_STEPS):
+    """Sequence-to-sequence inputs of the `steps` days ending at position o.
+
+    Each step t carries y[t] minus its own trailing 28-day level (causal, so early steps never see later days),
+    a missing flag, the promotion of day t, the weekday of t, and the planned promotions and national holidays
+    of t+1..t+16. Returns inputs (n, steps, 42), levels (n, steps) with NaN where undefined, and step positions.
+    """
+    t = np.arange(o - steps + 1, o + 1)
+    hist = y[o - steps - LEVEL_DAYS + 2:o + 1][:, cols]
+    level = np.nanmean(np.lib.stride_tricks.sliding_window_view(hist, LEVEL_DAYS, axis=0), axis=-1)  # (steps, n)
+    win = y[t][:, cols]
+    missing = np.isnan(win)
+    pad = np.zeros((HORIZON + 1, len(p.series)), "float32")
+    promo, hol = np.vstack([p.promo, pad]), np.vstack([p.holiday, pad])
+    fut_promo = np.stack([promo[t + k][:, cols] for k in range(1, HORIZON + 1)], axis=-1)
+    fut_hol = np.stack([hol[t + k][:, cols] for k in range(1, HORIZON + 1)], axis=-1)
+    dow = np.broadcast_to(np.eye(7, dtype="float32")[p.dates[t].dayofweek][:, None], (steps, len(cols), 7))
+    x = np.concatenate([np.where(missing, 0, win - np.nan_to_num(level))[..., None], missing[..., None],
+                        promo[t][:, cols][..., None], dow, fut_promo, fut_hol], axis=-1)
+    return x.transpose(1, 0, 2).astype("float32"), level.T.astype("float32"), t
+
+
+def make_seq_windows(p: Panel, origins):
+    """Training sequences: for each origin and live series, inputs and the next 16 days at every step."""
+    parts = []
+    ypad = np.vstack([p.y, np.full((HORIZON + 1, len(p.series)), np.nan, "float32")])
+    for origin in origins:
+        o = p.pos(origin)
+        alive = np.flatnonzero(~p.dead_series(origin))
+        x, level, t = _seq_inputs(p, p.y, o, alive)
+        target = np.stack([ypad[t + k][:, alive] for k in range(1, HORIZON + 1)], axis=-1).transpose(1, 0, 2)
+        target = target - level[..., None]  # NaN where the level is undefined: masked in the loss
+        keep = np.isfinite(target[:, -1]).any(axis=1)
+        parts.append((x[keep], p.store_idx[alive][keep], p.family_idx[alive][keep], target[keep]))
+    return [np.concatenate(v) for v in zip(*parts)]
+
+
+def build_seq2seq(p: Panel):
+    """Géron's sequence-to-sequence forecaster: at every time step, a GRU outputs the next 16 days."""
+    import tensorflow as tf
+    from tensorflow.keras import layers
+
+    seq_in = layers.Input((SEQ_STEPS, 42), name="sequence")
+    store_in = layers.Input((), dtype="int32", name="store")
+    fam_in = layers.Input((), dtype="int32", name="family")
+    ids = layers.Concatenate()([layers.Embedding(p.n_stores, 4)(store_in), layers.Embedding(p.n_families, 4)(fam_in)])
+    x = layers.Concatenate()([seq_in, layers.RepeatVector(SEQ_STEPS)(ids)])
+    x = layers.GRU(64, return_sequences=True)(x)
+    x = layers.Dense(128, activation="relu")(x)
+    out = layers.Dense(HORIZON)(x)  # (batch, steps, 16)
+    model = tf.keras.Model([seq_in, store_in, fam_in], out)
+    model.compile(optimizer=tf.keras.optimizers.Adam(1e-3), loss=masked_mse)
+    return model
+
+
+def fit_seq2seq(p: Panel, origin, n_origins=60, every=7, epochs=20, seed=42):
+    """Train on sequences whose every target (16 days after each step) ends on or before `origin`."""
+    import tensorflow as tf
+    tf.keras.utils.set_random_seed(seed)
+    origins = [origin - (HORIZON + k * every) * DAY for k in range(n_origins)]
+    origins = [o for o in origins if o - (SEQ_STEPS + LEVEL_DAYS) * DAY >= TRAIN_START]
+    assert max(origins) + HORIZON * DAY <= origin  # no target after the forecast origin
+    x, st, fam, target = make_seq_windows(p, origins)
+    val = np.zeros(len(target), bool)
+    val[:len(target) // 20] = True  # sequences of the most recent origins (built first) are the early-stopping set
+    model = build_seq2seq(p)
+    model.fit([x[~val], st[~val], fam[~val]], target[~val], batch_size=256, epochs=epochs, verbose=0,
+              validation_data=([x[val], st[val], fam[val]], target[val]),
+              callbacks=[tf.keras.callbacks.EarlyStopping(patience=3, restore_best_weights=True)])
+    return model
+
+
+def predict_seq2seq(p: Panel, model, origin):
+    """The forecast is the output of the last time step (the origin) plus that step's level."""
+    o, cols = p.pos(origin), np.arange(len(p.series))
+    x, level, _ = _seq_inputs(p, p.y, o, cols)
+    out = model.predict([x, p.store_idx, p.family_idx], batch_size=1024, verbose=0)[:, -1]
+    return p.to_long(origin, (out + np.nan_to_num(level[:, -1])[:, None]).T)
 
 
 def predict_autoregressive(p: Panel, model, origin):
