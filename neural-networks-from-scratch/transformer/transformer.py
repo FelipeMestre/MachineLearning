@@ -99,7 +99,8 @@ def build_transformer(vocab_size, max_len, d_model=128, num_heads=4, dff=512, nu
             dec_x, enc_x, dec_mask=dec_mask, enc_mask=enc_mask
         )
 
-    logits = tf.keras.layers.Dense(vocab_size)(dec_x)
+    # float32 logits keep the softmax/loss stable under a mixed_float16 policy
+    logits = tf.keras.layers.Dense(vocab_size, dtype="float32")(dec_x)
     return tf.keras.Model([enc_in, dec_in], logits)
 
 
