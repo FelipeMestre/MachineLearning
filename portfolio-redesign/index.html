@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=Chivo+Mono:wght@300..700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20261203c">
+  <link rel="stylesheet" href="styles.css?v=20261203j">
 </head>
 <body data-ground="ink">
   <a class="skip" href="#main">Skip to content</a>
@@ -393,97 +393,61 @@
     <section class="section ai" id="ai" data-ground="ink" aria-labelledby="ai-title">
       <div class="wrap">
         <header class="section-head">
-          <h2 class="display" id="ai-title" data-split>How I use AI</h2>
-          <p data-reveal>AI writes most of my first drafts now. The judgement stays with me: what to build, which trade-off to take, and whether the result is safe to ship.</p>
+          <h2 class="display" id="ai-title" data-split>How I Use AI Coding</h2>
+          <p data-reveal>I spent three years in the industry before coding agents arrived. 
+            Since then I have combined that experience with the new tools to sharpen my engineering workflow, so I build systems faster and to a higher standard.</p>
         </header>
 
         <div class="ai__flow">
-          <div class="ai__intro">
-            <p class="ai__kicker" data-reveal>The workflow</p>
-            <h3 class="ai__title" data-reveal>Think first, then let the model type.</h3>
-            <p class="ai__note" data-reveal>Most bad AI code comes from a vague request. Six steps keep the request sharp and the output reviewable.</p>
-          </div>
           <ol class="flow" id="ai-flow">
             <li class="flow__rail" aria-hidden="true"><i></i></li>
             <li class="flow__step" data-reveal>
               <span class="flow__n" aria-hidden="true">01</span>
-              <h4>Understand the feature</h4>
-              <p>Before any prompt, I read the code it touches and write down what done means: the behaviour, the edge cases and the non-functional limits it has to respect.</p>
+              <h4>Understand the Context</h4>
+              <p>Before any prompt, the first and most important step is to understand the business, the project and the people involved in it, and only then the feature or change to build. From there I work out the expected behaviour, the edge cases and the non-functional limits the system has to respect.</p>
             </li>
             <li class="flow__step" data-reveal>
               <span class="flow__n" aria-hidden="true">02</span>
               <h4>Brief the model</h4>
-              <p>I explain the feature the way I would to a new teammate: the goal, the constraints, the files involved and what is out of scope. The spec quotes each requirement word for word, so nothing is lost in a paraphrase.</p>
+              <p>I explain the feature the way I would to a new teammate: the goal, the constraints on reliability, concurrency, load and data consistency, and what is out of scope.</p>
             </li>
             <li class="flow__step" data-reveal>
               <span class="flow__n" aria-hidden="true">03</span>
-              <h4>Warm it up</h4>
-              <p>Before asking for code, I ask it to walk me through the current flow and name the risks. If its picture of the system is wrong, I correct it there, where a mistake costs one message instead of a rewrite.</p>
+              <h4>Warm it up and save time</h4>
+              <p>Before asking for code, I ask it to walk me through the current flow and name the risks. This will make the model read the code, that is cheaper than writing it. After that, address possible issues like
+                the migration of production data to a new schema. If its picture of the system is wrong, I correct it there, where a mistake costs one message instead of a rewrite.</p>
             </li>
             <li class="flow__step" data-reveal>
               <span class="flow__n" aria-hidden="true">04</span>
-              <h4>Orchestrate, don’t just prompt</h4>
-              <p>A stronger model plans the work, splits it into independent units and reviews what comes back. Cheaper models write the units in parallel, each one limited to its own files, with the tests next to the code.</p>
-            </li>
-            <li class="flow__step" data-reveal>
-              <span class="flow__n" aria-hidden="true">05</span>
               <h4>Ask for alternatives</h4>
               <p>When a problem has more than one reasonable answer, I ask for two or three, each with its trade-offs, and then I decide. The model proposes; the context and the requirements choose.</p>
             </li>
             <li class="flow__step" data-reveal>
+              <span class="flow__n" aria-hidden="true">05</span>
+              <h4>Leverage orchestration and spend less tokens</h4>
+              <p>A stronger model plans the work, splits it into independent units and reviews what comes back. Cheaper models write the units in parallel, each one limited to its own files, with the tests next to the code.</p>
+            </li>
+            <li class="flow__step" data-reveal>
               <span class="flow__n" aria-hidden="true">06</span>
-              <h4>Check what users never see</h4>
-              <p>Every proposal answers the same four questions before it ships. They are the reason a system still works a year later.</p>
+              <h4>Validation</h4>
+              <p>The agent records product decisions in long-term memory, so other agent sessions and teammates start with the same context. Then it turns those decisions into automated tests for the application logic and, when it helps, drives the browser to test the system end to end. </p>
+              <p>It has to be set up to run only the tests for the part of the system that changed. Otherwise the suite keeps growing, and running all of it on every change stops being practical.</p>
             </li>
           </ol>
-        </div>
-
-        <ul class="gates" role="list" aria-label="The four questions every change answers" data-reveal>
-          <li><b>Maintainable</b><span>Can someone else change it next year without breaking it?</span></li>
-          <li><b>Reliable</b><span>What happens when a dependency is slow, or down?</span></li>
-          <li><b>Consistent</b><span>Can a retry or a race leave the data half-written?</span></li>
-          <li><b>Scalable</b><span>Does it still hold with ten times the users?</span></li>
-        </ul>
-
-        <figure class="lanes" id="ai-lanes" data-reveal>
-          <figcaption>
-            <p class="ai__kicker">Several tasks at once</p>
-            <p class="lanes__text">When the work splits into simple, independent tasks, each one gets its own git worktree and its own Docker stack: app, database and cache on separate ports. Several copies of the system run side by side, one agent per copy, without stepping on each other. Hard problems still get a single session and my full attention.</p>
-          </figcaption>
-          <ol class="lanes__list" role="list">
-            <li class="lane">
-              <span class="lane__branch">feat/export-csv</span>
-              <span class="lane__stack">app :3001 · db :5433 · redis :6380</span>
-              <span class="lane__bar" aria-hidden="true"><i></i></span>
-              <span class="lane__state">Ready for review</span>
-            </li>
-            <li class="lane">
-              <span class="lane__branch">fix/timezone-report</span>
-              <span class="lane__stack">app :3002 · db :5434 · redis :6381</span>
-              <span class="lane__bar" aria-hidden="true"><i></i></span>
-              <span class="lane__state">Ready for review</span>
-            </li>
-            <li class="lane">
-              <span class="lane__branch">chore/upgrade-deps</span>
-              <span class="lane__stack">app :3003 · db :5435 · redis :6382</span>
-              <span class="lane__bar" aria-hidden="true"><i></i></span>
-              <span class="lane__state">Ready for review</span>
-            </li>
-          </ol>
-        </figure>
-
-        <div class="tools">
-          <p class="ai__kicker" data-reveal>The toolchain</p>
-          <ul class="tools__grid" role="list">
-            <li class="tool" data-reveal><span class="tool__tag">Environment</span><h4>Claude Code</h4><p>My main workspace. The agent reads, edits and runs the project from the terminal, inside permissions I set, and I review every change it makes.</p></li>
-            <li class="tool" data-reveal><span class="tool__tag">Process</span><h4>Spec-driven development</h4><p>Larger features get a written spec with numbered requirements and a task list. Agents work from the document by reference, so the requirement reaches the code unchanged.</p></li>
-            <li class="tool" data-reveal><span class="tool__tag">Memory</span><h4>Engram</h4><p>Persistent memory across sessions. Decisions, bugs and conventions are saved as they happen, so a new session starts from what the last one learned instead of from zero.</p></li>
-            <li class="tool" data-reveal><span class="tool__tag">Context</span><h4>CodeGraph</h4><p>A local knowledge graph of the codebase: symbols, calls and dependencies. One query returns the code that matters and what a change would touch, instead of reading file after file, so exploring a project costs far fewer tokens.</p></li>
-            <li class="tool" data-reveal><span class="tool__tag">Parallel work</span><h4>Git worktrees</h4><p>One checkout per task, each on its own branch. Agents work on separate copies of the code at the same time, and every task comes back as its own reviewable change.</p></li>
-            <li class="tool" data-reveal><span class="tool__tag">Runtime</span><h4>Docker</h4><p>Each worktree brings up its own containers on its own ports, so several instances of the system run at once and every agent tests against a stack nobody else is touching.</p></li>
-            <li class="tool" data-reveal><span class="tool__tag">Frontend</span><h4>Design skills</h4><p>Rules the agent loads before any interface work: accessibility, layout, typography, colour and motion, with exact values. They turn “make it look good” into checks. This page was built with them.</p></li>
-            <li class="tool" data-reveal><span class="tool__tag">Review</span><h4>System design checks</h4><p>Changes that touch data, security or shared contracts get an independent review from four angles: risk, resilience, readability and reliability.</p></li>
-          </ul>
+          <div class="ai__side">
+            <div class="ai__intro">
+              <p class="ai__kicker" data-reveal>Leverage Worktrees and Docker</p>
+              <h3 class="ai__title" data-reveal>Parallel work</h3>
+              <p class="ai__note" data-reveal>When the work splits into simple, independent tasks, each one gets its own git worktree and its own Docker stack: all components on separate ports. 
+                Several copies of the system run side by side, one agent per copy, without stepping on each other. Hard problems still get a single session and my full attention.</p>
+            </div>
+          <div class="ai__intro">
+            <p class="ai__kicker" data-reveal>The design</p>
+            <h3 class="ai__title" data-reveal>Leverage the App's Design System</h3>
+            <p class="ai__note" data-reveal>Load the app's design system into the agent to generate designs. Or integrate the agent against the work of the designer to speed up frontend implementations</p>
+          </div>
+          
+          </div>
         </div>
       </div>
     </section>
@@ -550,6 +514,6 @@
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js" defer></script>
   <script src="sim.js" defer></script>
   <script src="scene.js" defer></script>
-  <script src="app.js?v=20261203c" defer></script>
+  <script src="app.js?v=20261203j" defer></script>
 </body>
 </html>

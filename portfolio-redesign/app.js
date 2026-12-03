@@ -278,17 +278,6 @@
       $$('.flow__step', flow).forEach(step => ScrollTrigger.create({ trigger: step, start: 'top 60%',     // stays lit once passed
         onEnter: () => step.classList.add('is-on'), onLeaveBack: () => step.classList.remove('is-on') }));
     }
-    // Parallel worktrees: three tasks run at their own pace and each reports back when it is done
-    const lanes = $('#ai-lanes');
-    if (lanes) {
-      ScrollTrigger.create({ trigger: lanes, start: 'top 70%', once: true, onEnter: () => {
-        $$('.lane', lanes).forEach((lane, i) => {
-          const time = [1.6, 2.4, 1.1][i] || 1.6;          // different speeds read as independent work
-          gsap.to($('.lane__bar i', lane), { scaleX: 1, duration: time, ease: 'power2.out', delay: 0.2 + i * 0.08 });
-          gsap.fromTo($('.lane__state', lane), { opacity: 0, y: 4 }, { opacity: 1, y: 0, duration: 0.3, ease: 'power2.out', delay: 0.2 + i * 0.08 + time });
-        });
-      } });
-    }
   }
 
   /* ---- the system model -------------------------------------------------- */
