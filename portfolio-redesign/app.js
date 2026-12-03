@@ -220,6 +220,36 @@
       $$('.flow__step', flow).forEach(step => ScrollTrigger.create({ trigger: step, start: 'top 60%',     // stays lit once passed
         onEnter: () => step.classList.add('is-on'), onLeaveBack: () => step.classList.remove('is-on') }));
     }
+
+    // Experience: each company arrives with the scroll. Its name slides in from its own side, its span on the
+    // bar draws from 2021, and its facts land one after another.
+    $$('.xp__entry').forEach(entry => {
+      const from = entry.classList.contains('xp__entry--alt') ? 1 : -1;
+      gsap.fromTo($('h3', entry), { xPercent: 45 * from, opacity: 0 }, { xPercent: 0, opacity: 1, ease: 'none',
+        scrollTrigger: { trigger: entry, start: 'top 92%', end: 'top 45%', scrub: 0.5 } });
+      gsap.fromTo($('.project__when', entry), { opacity: 0 }, { opacity: 1, ease: 'none',
+        scrollTrigger: { trigger: entry, start: 'top 80%', end: 'top 50%', scrub: 0.5 } });
+      const bar = $('.xp__bar', entry);
+      gsap.fromTo(bar, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', ease: 'none',
+        scrollTrigger: { trigger: bar, start: 'top 90%', end: 'top 50%', scrub: 0.4 } });
+      gsap.from($$('.spec > div', entry), { opacity: 0, y: 28, duration: 0.5, ease: 'power2.out', stagger: 0.07,
+        scrollTrigger: { trigger: $('.spec', entry), start: 'top 85%', once: true } });
+    });
+
+    // About: the statement lights up word by word as it is read. The words are a visual copy, like the headings.
+    $$('[data-words]').forEach(el => {
+      const text = el.textContent.trim();
+      el.textContent = '';
+      const real = document.createElement('span'); real.className = 'sr-only'; real.textContent = text;
+      const show = document.createElement('span'); show.setAttribute('aria-hidden', 'true');
+      text.split(/\s+/).forEach((word, i) => {
+        if (i) show.append(' ');
+        const w = document.createElement('span'); w.textContent = word; show.append(w);
+      });
+      el.append(real, show);
+      gsap.fromTo(show.children, { opacity: 0.2 }, { opacity: 1, ease: 'none', stagger: 0.1,
+        scrollTrigger: { trigger: el, start: 'top 85%', end: 'bottom 55%', scrub: 0.3 } });
+    });
   }
 
   /* ---- the puzzle hero: IT in the middle of the business ------------------ */
