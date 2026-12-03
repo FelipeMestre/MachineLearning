@@ -27,10 +27,10 @@
     <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">Menu</button>
     <nav class="site-nav" id="site-nav" aria-label="Primary">
       <ul role="list">
-        <li><a href="#projects">My projects</a></li>
         <li><a href="#experience">My experience</a></li>
-        <li><a href="#machine-learning">Machine learning</a></li>
         <li><a href="#ai">How I use AI</a></li>
+        <li><a href="#projects">My projects</a></li>
+        <li><a href="#machine-learning">Machine learning</a></li>
         <li><a href="#about">About</a></li>
         <li><a class="site-nav__contact" href="#contact">Get in touch</a></li>
       </ul>
@@ -141,59 +141,7 @@
       </div>
     </section>
 
-    <section class="section" id="projects" data-ground="paper" aria-labelledby="projects-title">
-      <div class="wrap">
-        <header class="section-head">
-          <h2 class="display" id="projects-title" data-split>My projects</h2>
-          <p data-reveal>Two systems I designed end to end. Both are public, with the architecture written down next to the code.</p>
-        </header>
-
-        <article class="project">
-          <div data-reveal>
-            <h3>World Cup AI Scout</h3>
-            <p class="project__lede">A chat app that answers questions about the FIFA World Cup 2026. A language model decides which analytics tools to call, and the app keeps that slow work away from the request. The queue, the workers and the model API in the model above are this design.</p>
-            <div class="project__links">
-              <a class="button button--primary" href="https://football-data-agent.vercel.app/">Open the live app</a>
-              <a class="repo-link" href="https://github.com/FelipeMestre/FIFA-World-Cup-Ai-Agent">github.com/FelipeMestre/FIFA-World-Cup-Ai-Agent</a>
-            </div>
-            <p class="project__login">Sign in with <code>qa-local@example.com</code> and the password <code>password</code>. Yes, I am publishing a login on the open internet, and yes, the password is “password”. It is a demo account with nothing to steal but my model budget, so please ask it about football.</p>
-          </div>
-          <dl class="spec" data-reveal>
-            <div><dt>Frontend</dt><dd>Next.js 16, with route handlers as a backend for the frontend</dd></div>
-            <div><dt>API</dt><dd>FastAPI</dd></div>
-            <div><dt>Async work</dt><dd>An Arq worker runs the model calls; results reach the browser through Redis Streams</dd></div>
-            <div><dt>Data</dt><dd>Postgres 16 and Redis 7 for the job queue, streams, cache and flags</dd></div>
-            <div><dt>Model</dt><dd>OpenRouter</dd></div>
-            <div><dt>Scaling</dt><dd>Horizontal: add FastAPI replicas or workers</dd></div>
-          </dl>
-        </article>
-
-        <article class="project">
-          <div data-reveal>
-            <h3>OpenBank</h3>
-            <p class="project__lede">A banking simulation built around its non-functional requirements. Accounts, transfers, multi-currency and credit cards run on a streaming core, and the test suite does not need a broker to pass.</p>
-            <a class="repo-link" href="https://github.com/FelipeMestre/Banking-System">github.com/FelipeMestre/Banking-System</a>
-            <figure class="project__video">
-              <video controls playsinline preload="metadata" width="352" height="237" aria-label="OpenBank demo, 40 seconds, narrated">
-                <source src="assets/openbank/demo.mp4" type="video/mp4">
-                <track kind="captions" src="assets/openbank/demo.en.vtt" srclang="en" label="English">
-              </video>
-              <figcaption>40-second tour: two transfers at the same instant, one approved and one declined, with no locks. The voice is AI-generated with ElevenLabs.</figcaption>
-            </figure>
-          </div>
-          <dl class="spec" data-reveal>
-            <div><dt>Streaming</dt><dd>Kafka in KRaft mode, with 9 consumers</dd></div>
-            <div><dt>Processing</dt><dd>Two PyFlink jobs: account service and card service</dd></div>
-            <div><dt>Gateway</dt><dd>FastAPI, laid out by domain</dd></div>
-            <div><dt>Data</dt><dd>Postgres, plus Redis as cache and status registry</dd></div>
-            <div><dt>Batch</dt><dd>Statement close</dd></div>
-            <div><dt>Tests</dt><dd>46 backend and 10 frontend</dd></div>
-          </dl>
-        </article>
-      </div>
-    </section>
-
-    <section class="section" id="experience" data-ground="ink" aria-labelledby="experience-title">
+    <section class="section" id="experience" data-ground="paper" aria-labelledby="experience-title">
       <div class="wrap">
         <header class="section-head">
           <h2 class="display" id="experience-title" data-split>My experience</h2>
@@ -242,6 +190,120 @@
             <div><dt>Leadership</dt><dd>Mentored developers through technical guidance, code reviews and architecture discussions, and contributed to engineering standards and delivery planning</dd></div>
             <div><dt>AI</dt><dd>AI and automation initiatives, including early experiments with TensorFlow and AI agents</dd></div>
             <div><dt>Stack</dt><dd>.NET, Angular, React, Python, SQL Server, Azure, AWS</dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <section class="section ai" id="ai" data-ground="ink" aria-labelledby="ai-title">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 class="display" id="ai-title" data-split>How I Use AI Coding</h2>
+          <p data-reveal>I spent three years in the industry before coding agents arrived. 
+            Since then I have combined that experience with the new tools to sharpen my engineering workflow, so I build systems faster and to a higher standard.</p>
+        </header>
+
+        <div class="ai__flow">
+          <ol class="flow" id="ai-flow">
+            <li class="flow__rail" aria-hidden="true"><i></i></li>
+            <li class="flow__step" data-reveal>
+              <span class="flow__n" aria-hidden="true">01</span>
+              <h4>Understand the Context</h4>
+              <p>Before any prompt, the first and most important step is to understand the business, the project and the people involved in it, and only then the feature or change to build. From there I work out the expected behaviour, the edge cases and the non-functional limits the system has to respect.</p>
+            </li>
+            <li class="flow__step" data-reveal>
+              <span class="flow__n" aria-hidden="true">02</span>
+              <h4>Brief the model</h4>
+              <p>I explain the feature the way I would to a new teammate: the goal, the constraints on reliability, concurrency, load and data consistency, and what is out of scope.</p>
+            </li>
+            <li class="flow__step" data-reveal>
+              <span class="flow__n" aria-hidden="true">03</span>
+              <h4>Warm it up and save time</h4>
+              <p>Before asking for code, I ask it to walk me through the current flow and name the risks. This will make the model read the code, that is cheaper than writing it. After that, address possible issues like
+                the migration of production data to a new schema. If its picture of the system is wrong, I correct it there, where a mistake costs one message instead of a rewrite.</p>
+            </li>
+            <li class="flow__step" data-reveal>
+              <span class="flow__n" aria-hidden="true">04</span>
+              <h4>Ask for alternatives</h4>
+              <p>When a problem has more than one reasonable answer, I ask for two or three, each with its trade-offs, and then I decide. The model proposes; the context and the requirements choose.</p>
+            </li>
+            <li class="flow__step" data-reveal>
+              <span class="flow__n" aria-hidden="true">05</span>
+              <h4>Leverage orchestration and spend less tokens</h4>
+              <p>A stronger model plans the work, splits it into independent units and reviews what comes back. Cheaper models write the units in parallel, each one limited to its own files, with the tests next to the code.</p>
+            </li>
+            <li class="flow__step" data-reveal>
+              <span class="flow__n" aria-hidden="true">06</span>
+              <h4>Validation</h4>
+              <p>The agent records product decisions in long-term memory, so other agent sessions and teammates start with the same context. Then it turns those decisions into automated tests for the application logic and, when it helps, drives the browser to test the system end to end. </p>
+              <p>It has to be set up to run only the tests for the part of the system that changed. Otherwise the suite keeps growing, and running all of it on every change stops being practical.</p>
+            </li>
+          </ol>
+          <div class="ai__side">
+            <div class="ai__intro">
+              <p class="ai__kicker" data-reveal>Leverage Worktrees and Docker</p>
+              <h3 class="ai__title" data-reveal>Parallel work</h3>
+              <p class="ai__note" data-reveal>When the work splits into simple, independent tasks, each one gets its own git worktree and its own Docker stack: all components on separate ports. 
+                Several copies of the system run side by side, one agent per copy, without stepping on each other. Hard problems still get a single session and my full attention.</p>
+            </div>
+          <div class="ai__intro">
+            <p class="ai__kicker" data-reveal>The design</p>
+            <h3 class="ai__title" data-reveal>Leverage the App's Design System</h3>
+            <p class="ai__note" data-reveal>Load the app's design system into the agent to generate designs. Or integrate the agent against the work of the designer to speed up frontend implementations</p>
+          </div>
+          
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="projects" data-ground="paper" aria-labelledby="projects-title">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 class="display" id="projects-title" data-split>My projects</h2>
+          <p data-reveal>Two systems I designed end to end. Both are public, with the architecture written down next to the code.</p>
+        </header>
+
+        <article class="project">
+          <div data-reveal>
+            <h3>World Cup AI Scout</h3>
+            <p class="project__lede">A chat app that answers questions about the FIFA World Cup 2026. A language model decides which analytics tools to call, and the app keeps that slow work away from the request. The queue, the workers and the model API in the model above are this design.</p>
+            <div class="project__links">
+              <a class="button button--primary" href="https://football-data-agent.vercel.app/">Open the live app</a>
+              <a class="repo-link" href="https://github.com/FelipeMestre/FIFA-World-Cup-Ai-Agent">github.com/FelipeMestre/FIFA-World-Cup-Ai-Agent</a>
+            </div>
+            <p class="project__login">Sign in with <code>qa-local@example.com</code> and the password <code>password</code>. Yes, I am publishing a login on the open internet, and yes, the password is “password”. It is a demo account with nothing to steal but my model budget, so please ask it about football.</p>
+          </div>
+          <dl class="spec" data-reveal>
+            <div><dt>Frontend</dt><dd>Next.js 16, with route handlers as a backend for the frontend</dd></div>
+            <div><dt>API</dt><dd>FastAPI</dd></div>
+            <div><dt>Async work</dt><dd>An Arq worker runs the model calls; results reach the browser through Redis Streams</dd></div>
+            <div><dt>Data</dt><dd>Postgres 16 and Redis 7 for the job queue, streams, cache and flags</dd></div>
+            <div><dt>Model</dt><dd>OpenRouter</dd></div>
+            <div><dt>Scaling</dt><dd>Horizontal: add FastAPI replicas or workers</dd></div>
+          </dl>
+        </article>
+
+        <article class="project">
+          <div data-reveal>
+            <h3>OpenBank</h3>
+            <p class="project__lede">A banking simulation built around its non-functional requirements. Accounts, transfers, multi-currency and credit cards run on a streaming core, and the test suite does not need a broker to pass.</p>
+            <a class="repo-link" href="https://github.com/FelipeMestre/Banking-System">github.com/FelipeMestre/Banking-System</a>
+            <figure class="project__video">
+              <video controls playsinline preload="metadata" width="352" height="237" aria-label="OpenBank demo, 40 seconds, narrated">
+                <source src="assets/openbank/demo.mp4" type="video/mp4">
+                <track kind="captions" src="assets/openbank/demo.en.vtt" srclang="en" label="English">
+              </video>
+              <figcaption>40-second tour: two transfers at the same instant, one approved and one declined, with no locks. The voice is AI-generated with ElevenLabs.</figcaption>
+            </figure>
+          </div>
+          <dl class="spec" data-reveal>
+            <div><dt>Streaming</dt><dd>Kafka in KRaft mode, with 9 consumers</dd></div>
+            <div><dt>Processing</dt><dd>Two PyFlink jobs: account service and card service</dd></div>
+            <div><dt>Gateway</dt><dd>FastAPI, laid out by domain</dd></div>
+            <div><dt>Data</dt><dd>Postgres, plus Redis as cache and status registry</dd></div>
+            <div><dt>Batch</dt><dd>Statement close</dd></div>
+            <div><dt>Tests</dt><dd>46 backend and 10 frontend</dd></div>
           </dl>
         </article>
       </div>
@@ -329,68 +391,6 @@
             </div>
           </div>
         </article>
-      </div>
-    </section>
-
-    <section class="section ai" id="ai" data-ground="ink" aria-labelledby="ai-title">
-      <div class="wrap">
-        <header class="section-head">
-          <h2 class="display" id="ai-title" data-split>How I Use AI Coding</h2>
-          <p data-reveal>I spent three years in the industry before coding agents arrived. 
-            Since then I have combined that experience with the new tools to sharpen my engineering workflow, so I build systems faster and to a higher standard.</p>
-        </header>
-
-        <div class="ai__flow">
-          <ol class="flow" id="ai-flow">
-            <li class="flow__rail" aria-hidden="true"><i></i></li>
-            <li class="flow__step" data-reveal>
-              <span class="flow__n" aria-hidden="true">01</span>
-              <h4>Understand the Context</h4>
-              <p>Before any prompt, the first and most important step is to understand the business, the project and the people involved in it, and only then the feature or change to build. From there I work out the expected behaviour, the edge cases and the non-functional limits the system has to respect.</p>
-            </li>
-            <li class="flow__step" data-reveal>
-              <span class="flow__n" aria-hidden="true">02</span>
-              <h4>Brief the model</h4>
-              <p>I explain the feature the way I would to a new teammate: the goal, the constraints on reliability, concurrency, load and data consistency, and what is out of scope.</p>
-            </li>
-            <li class="flow__step" data-reveal>
-              <span class="flow__n" aria-hidden="true">03</span>
-              <h4>Warm it up and save time</h4>
-              <p>Before asking for code, I ask it to walk me through the current flow and name the risks. This will make the model read the code, that is cheaper than writing it. After that, address possible issues like
-                the migration of production data to a new schema. If its picture of the system is wrong, I correct it there, where a mistake costs one message instead of a rewrite.</p>
-            </li>
-            <li class="flow__step" data-reveal>
-              <span class="flow__n" aria-hidden="true">04</span>
-              <h4>Ask for alternatives</h4>
-              <p>When a problem has more than one reasonable answer, I ask for two or three, each with its trade-offs, and then I decide. The model proposes; the context and the requirements choose.</p>
-            </li>
-            <li class="flow__step" data-reveal>
-              <span class="flow__n" aria-hidden="true">05</span>
-              <h4>Leverage orchestration and spend less tokens</h4>
-              <p>A stronger model plans the work, splits it into independent units and reviews what comes back. Cheaper models write the units in parallel, each one limited to its own files, with the tests next to the code.</p>
-            </li>
-            <li class="flow__step" data-reveal>
-              <span class="flow__n" aria-hidden="true">06</span>
-              <h4>Validation</h4>
-              <p>The agent records product decisions in long-term memory, so other agent sessions and teammates start with the same context. Then it turns those decisions into automated tests for the application logic and, when it helps, drives the browser to test the system end to end. </p>
-              <p>It has to be set up to run only the tests for the part of the system that changed. Otherwise the suite keeps growing, and running all of it on every change stops being practical.</p>
-            </li>
-          </ol>
-          <div class="ai__side">
-            <div class="ai__intro">
-              <p class="ai__kicker" data-reveal>Leverage Worktrees and Docker</p>
-              <h3 class="ai__title" data-reveal>Parallel work</h3>
-              <p class="ai__note" data-reveal>When the work splits into simple, independent tasks, each one gets its own git worktree and its own Docker stack: all components on separate ports. 
-                Several copies of the system run side by side, one agent per copy, without stepping on each other. Hard problems still get a single session and my full attention.</p>
-            </div>
-          <div class="ai__intro">
-            <p class="ai__kicker" data-reveal>The design</p>
-            <h3 class="ai__title" data-reveal>Leverage the App's Design System</h3>
-            <p class="ai__note" data-reveal>Load the app's design system into the agent to generate designs. Or integrate the agent against the work of the designer to speed up frontend implementations</p>
-          </div>
-          
-          </div>
-        </div>
       </div>
     </section>
 
