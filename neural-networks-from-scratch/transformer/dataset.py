@@ -1,10 +1,10 @@
 """POP909 download, train/val/test split and tf.data input pipeline."""
-import importlib.util
 import random
 import urllib.request
 import zipfile
 from pathlib import Path
 
+import numpy as np
 import pretty_midi
 import tensorflow as tf
 
@@ -31,17 +31,6 @@ def download_pop909(datasets_dir):
     return extract_dir
 
 
-def load_processor(extract_dir):
-    """Instantiate the dataset's own event processor (data_process/processor.py)."""
-    processor_path = Path(extract_dir) / 'data_process' / 'processor.py'
-    spec = importlib.util.spec_from_file_location('processor', processor_path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    processor = module.MidiEventProcessor()
-    assert processor.max_vocab == tk.MAX_VOCABULARY, processor.max_vocab
-    return processor
-
-
 def split_paths(root_dir, seed=123, train_ratio=0.8, val_ratio=0.1):
     # Only the main file of each song (NNN/NNN.mid). Each song also has a versions/
     # folder with alternate arrangements; including them would put the same song
@@ -60,15 +49,29 @@ def split_paths(root_dir, seed=123, train_ratio=0.8, val_ratio=0.1):
     return train_paths, val_paths, test_paths
 
 
-def _parse_to_examples(processor, path, semitones):
+def load_beats(midi_path):
+    """(beat times in seconds, indices of the beats that start a bar) from the song's beat_midi.txt.
+
+    Its columns are time, a 2-beat flag and a downbeat flag; bars follow the last one.
+    """
+    beats = np.loadtxt(Path(midi_path).parent / 'beat_midi.txt', ndmin=2)
+    return beats[:, 0], np.flatnonzero(beats[:, 2] == 1)
+
+
+def load_song(midi_path):
+    """MELODY and PIANO notes of a song (the BRIDGE sub-melody is not used)."""
+    midi_file = pretty_midi.PrettyMIDI(str(midi_path))
+    notes = {'MELODY': [], 'PIANO': []}
+    for instrument in midi_file.instruments:
+        if instrument.name in notes:
+            notes[instrument.name].extend(instrument.notes)
+    return notes['MELODY'], notes['PIANO']
+
+
+def _parse_to_examples(path, semitones):
     def _py(path_bytes, t):
-        midi_file = pretty_midi.PrettyMIDI(path_bytes.numpy().decode('utf-8'))
-        notes = {'MELODY': [], 'PIANO': []}
-        for instrument in midi_file.instruments:
-            if instrument.name in notes:
-                notes[instrument.name].extend(instrument.notes)
-        return tk.song_to_examples(processor, notes['MELODY'], notes['PIANO'],
-                                   midi_file.get_end_time(), int(t.numpy()))
+        midi_path = path_bytes.numpy().decode('utf-8')
+        return tk.song_to_examples(*load_song(midi_path), *load_beats(midi_path), int(t.numpy()))
 
     tensors = tf.py_function(_py, [path, semitones], [tf.float32] * 3)
     for tensor in tensors:
@@ -76,7 +79,7 @@ def _parse_to_examples(processor, path, semitones):
     return tuple(tensors)  # a list would be stacked into one tensor by from_tensor_slices
 
 
-def build_dataset(midi_files, processor, batch_size, shuffle=False, seed=123,
+def build_dataset(midi_files, batch_size, shuffle=False, seed=123,
                   use_key_transposition=False, max_semitones=None, cache=True):
     """Batches of ((melody, decoder_input), decoder_target)."""
     if use_key_transposition:
@@ -91,7 +94,7 @@ def build_dataset(midi_files, processor, batch_size, shuffle=False, seed=123,
     ds = tf.data.Dataset.from_tensor_slices((list(paths), list(semitones)))
 
     ds = ds.interleave(
-        lambda p, t: tf.data.Dataset.from_tensor_slices(_parse_to_examples(processor, p, t)),
+        lambda p, t: tf.data.Dataset.from_tensor_slices(_parse_to_examples(p, t)),
         cycle_length=tf.data.AUTOTUNE,
         block_length=1,
         num_parallel_calls=tf.data.AUTOTUNE,

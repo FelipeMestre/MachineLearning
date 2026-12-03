@@ -4,93 +4,116 @@ import pretty_midi
 
 import tokenization as tk
 
-
-class FakeProcessor:
-    """Same event arithmetic as POP909's MidiEventProcessor.encode."""
-    max_vocab = tk.MAX_VOCABULARY
-
-    def encode(self, notes):
-        events = []
-        for n in notes:
-            events.append((n.start, n.pitch, "on", n.velocity))
-            events.append((n.end, n.pitch, "off", None))
-        events.sort(key=lambda e: e[1])
-        events.sort(key=lambda e: e[0])
-        tokens, previous_time, current_velocity = [], 0, 0
-        for time, pitch, name, velocity in events:
-            gap = int((time - previous_time) * 100)
-            while gap >= 100:
-                tokens.append(256 + 99)
-                gap -= 100
-            if gap > 0:
-                tokens.append(256 + gap - 1)
-            if velocity is not None and velocity != current_velocity:
-                current_velocity = velocity
-                tokens.append(356 + int(round(velocity * 32 / 128)))
-            tokens.append((0 if name == "on" else 128) + pitch)
-            previous_time = time
-        return tokens
+SECONDS_PER_BEAT = 0.5
+STEP = SECONDS_PER_BEAT / tk.STEPS_PER_BEAT
 
 
-def _onsets(tokens):
-    """(tick, pitch) of every note-on in a token sequence."""
-    tick, onsets = 0, []
-    for token in tokens:
-        event = int(token) - 1
-        if 0 <= event < 128:
-            onsets.append((tick, event))
-        elif 256 <= event < 356:
-            tick += event - 255
-    return onsets
+def _song(n_bars=12):
+    """Constant tempo, four beats per bar, first beat at 0.3 s."""
+    beat_times = 0.3 + SECONDS_PER_BEAT * np.arange(4 * n_bars)
+    downbeats = np.arange(0, 4 * n_bars, 4)
+    return beat_times, downbeats
 
 
-def _random_track(rng, notes_per_second, lowest_pitch, seconds=60):
-    starts = np.sort(rng.uniform(0, seconds - 1, int(notes_per_second * seconds)))
-    return [
-        pretty_midi.Note(velocity=int(rng.integers(30, 128)),
-                         pitch=lowest_pitch + int(rng.integers(0, 24)),
-                         start=float(s), end=float(s + rng.uniform(0.1, 0.6)))
-        for s in starts
-    ]
+def _note(step, pitch, duration=2, velocity=80, offset=0.3, jitter=0.0):
+    start = offset + step * STEP + jitter
+    return pretty_midi.Note(velocity=velocity, pitch=pitch, start=start, end=start + duration * STEP)
 
 
-def test_tracks_stay_aligned_and_teacher_forcing_is_shifted_by_one():
+def _random_track(rng, n_notes, lowest_pitch, n_steps):
+    return [_note(int(s), lowest_pitch + int(rng.integers(0, 24)), int(rng.integers(1, 9)),
+                  int(rng.integers(1, 128)))
+            for s in rng.integers(0, n_steps, n_notes)]
+
+
+def _decoded(tokens):
+    """(step, pitch, duration, velocity bin) of every decoded note."""
+    return sorted((round(n.start / STEP), n.pitch, round((n.end - n.start) / STEP),
+                   (n.velocity - 8) * tk.VELOCITY_BINS // 128)
+                  for n in tk.tokens_to_notes(tokens, SECONDS_PER_BEAT))
+
+
+def _expected(notes, first_bar):
+    lo, hi = 16 * first_bar, 16 * (first_bar + tk.SEGMENT_BARS)
+    return sorted((s - lo, n.pitch, round((n.end - n.start) / STEP), n.velocity * tk.VELOCITY_BINS // 128)
+                  for n in notes for s in [round((n.start - 0.3) / STEP)] if lo <= s < hi)
+
+
+def test_round_trip_keeps_every_note_on_its_bar_and_step():
     rng = np.random.default_rng(3)
-    melody_notes = _random_track(rng, 2, 60)
-    piano_notes = _random_track(rng, 12, 30)  # much denser than the melody
+    beat_times, downbeats = _song()
+    melody = _random_track(rng, 40, 60, 16 * 12)
+    piano = _random_track(rng, 250, 30, 16 * 12)  # much denser than the melody
 
-    mel, dec_in, dec_out = tk.song_to_examples(FakeProcessor(), melody_notes, piano_notes, 60.0)
+    mel, dec_in, dec_out = tk.song_to_examples(melody, piano, beat_times, downbeats)
 
-    assert mel.shape == dec_in.shape == dec_out.shape == (15, tk.WINDOWS_LENGTH)
+    assert mel.shape == dec_in.shape == dec_out.shape == (6, tk.WINDOWS_LENGTH)
     for k in range(len(mel)):
-        t0 = k * tk.HOP_SECONDS
+        first_bar = k * tk.HOP_BARS
+        assert _decoded(mel[k]) == _expected(melody, first_bar)
+        assert _decoded(dec_out[k]) == _expected(piano, first_bar)
+
+
+def test_teacher_forcing_is_shifted_by_one():
+    rng = np.random.default_rng(4)
+    beat_times, downbeats = _song()
+    piano = _random_track(rng, 200, 30, 16 * 12)
+    _, dec_in, dec_out = tk.song_to_examples(piano, piano, beat_times, downbeats)
+    for k in range(len(dec_in)):
         end = int((dec_out[k] == tk.END_OF_SENTENCE).argmax())
-        for notes, tokens in ((melody_notes, mel[k]), (piano_notes, dec_out[k])):
-            expected = sorted(
-                (int(round((n.start - t0) * 100)), n.pitch)
-                for n in notes if t0 <= n.start < t0 + tk.SEGMENT_SECONDS
-            )
-            assert sorted(_onsets(tokens)) == expected  # every onset on its exact tick
         assert dec_in[k, 0] == tk.START_OF_SENTENCE
         assert (dec_in[k, 1:end + 1] == dec_out[k, :end]).all()
         assert (dec_out[k, end + 1:] == tk.PADDING_TOKEN).all()
         assert dec_out[k, :end].max() < tk.START_OF_SENTENCE
 
 
-def test_loud_notes_do_not_produce_the_start_token():
-    loud = [pretty_midi.Note(velocity=127, pitch=60, start=0.0, end=1.0)]
-    tokens = tk.segment_tokens(FakeProcessor(), loud, 0.0, 16.0, 0, tk.WINDOWS_LENGTH)
-    assert tokens.max() <= tk.MAX_VOCABULARY
+def test_off_grid_notes_snap_and_chords_share_one_position():
+    beat_times, downbeats = _song(4)
+    chord = [_note(6, p, jitter=0.02) for p in (60, 64, 67)]  # 20 ms late, under half a sixteenth
+    tokens = tk.bar_tokens(tk.quantize(chord, beat_times), tk.bar_starts(downbeats, 16, 6), 0, 2)
+
+    positions = [t for t in tokens if tk.POSITION_OFFSET <= t < tk.PITCH_OFFSET]
+    assert positions == [tk.POSITION_OFFSET + 6]
+    assert tokens.count(tk.BAR) == 2  # the empty second bar still has its BAR
+
+
+def test_pickup_becomes_a_short_bar_and_notes_before_the_first_beat_are_dropped():
+    beat_times, _ = _song(4)
+    downbeats = np.arange(2, 16, 4)  # two pickup beats
+    notes = [_note(-4, 50), _note(1, 60), _note(9, 62)]
+    starts = tk.bar_starts(downbeats, 16, 9)
+    q = tk.quantize(notes, beat_times)
+
+    assert starts[:3].tolist() == [0, 8, 24]
+    assert q[:, :2].tolist() == [[1, 60], [9, 62]]
+    tokens = tk.bar_tokens(q, starts, 0, 2)
+    assert tokens[0] == tk.BAR and tokens[1] == tk.POSITION_OFFSET + 1
+    assert tokens.index(tk.BAR, 1) < tokens.index(tk.PITCH_OFFSET + 62)
+
+
+def test_loud_and_long_notes_stay_in_their_token_ranges():
+    beat_times, downbeats = _song(4)
+    notes = [_note(0, 60, duration=100, velocity=127)]
+    tokens = tk.bar_tokens(tk.quantize(notes, beat_times), tk.bar_starts(downbeats, 16, 0), 0, 1)
+    assert tokens[-1] == tk.DURATION_OFFSET + tk.MAX_DURATION - 1
+    assert tokens[-3] == tk.VELOCITY_OFFSET + tk.VELOCITY_BINS - 1
+    assert max(tokens) < tk.START_OF_SENTENCE
+
+
+def test_transposition_shifts_every_pitch():
+    beat_times, _ = _song(2)
+    q = tk.quantize([_note(0, 60), _note(4, 72)], beat_times, semitones=-3)
+    assert q[:, 1].tolist() == [57, 69]
 
 
 def test_long_segments_are_truncated_and_empty_songs_give_no_examples():
-    dense = [pretty_midi.Note(velocity=80, pitch=60, start=i * 0.01, end=i * 0.01 + 0.005)
-             for i in range(1500)]
-    _, dec_in, dec_out = tk.song_to_examples(FakeProcessor(), dense, dense, 4.0)
-    assert dec_in.shape[1] == tk.WINDOWS_LENGTH
+    beat_times, downbeats = _song(4)
+    dense = [_note(s, 30 + p) for s in range(64) for p in range(0, 48, 4)]
+    _, dec_in, dec_out = tk.song_to_examples(dense, dense, beat_times, downbeats)
     assert dec_out[0, -1] == tk.END_OF_SENTENCE
+    assert dec_in[0, -1] != tk.PADDING_TOKEN
 
-    empty = tk.song_to_examples(FakeProcessor(), [], [], 10.0)
+    empty = tk.song_to_examples([], [], beat_times, downbeats)
     assert all(a.shape == (0, tk.WINDOWS_LENGTH) for a in empty)
 
 
