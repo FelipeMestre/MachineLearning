@@ -77,11 +77,13 @@ def _parse_to_examples(processor, path, semitones):
 
 
 def build_dataset(midi_files, processor, batch_size, shuffle=False, seed=123,
-                  use_key_transposition=False, cache=True):
+                  use_key_transposition=False, max_semitones=None, cache=True):
     """Batches of ((melody, decoder_input), decoder_target)."""
     if use_key_transposition:
+        # max_semitones caps the shifts: the full piano range can mean ~40 copies per song
         pairs = [(path, t) for path in midi_files
-                 for t in tk.all_transpositions(pretty_midi.PrettyMIDI(path))]
+                 for t in tk.all_transpositions(pretty_midi.PrettyMIDI(path))
+                 if max_semitones is None or abs(t) <= max_semitones]
     else:
         pairs = [(path, 0) for path in midi_files]
 
