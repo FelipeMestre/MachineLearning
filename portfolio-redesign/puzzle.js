@@ -72,6 +72,15 @@
     return shape;
   }
 
+  /* pulses ride data lines: every row and every column of the board is one, split in two at IT.
+     Each half (and each bus lane) gets its own seed, so pulses come from everywhere at their own pace */
+  const hash01 = (a, b, c, d) => { const s = Math.sin(a * 12.9898 + b * 78.233 + c * 37.719 + d * 4.581) * 43758.5453; return s - Math.floor(s); };
+  function lineOf(axis, index, half, lane) {
+    const near = Math.abs(index) <= 1;                     // lines through the organisation also send pulses out
+    const out = !near ? 0.05 : index === 0 ? (lane ? 0.2 : 0.35) : (lane ? 0.12 : 0.22);
+    return { axis, seed: hash01(axis === 'x' ? 1 : 2, index, half, lane), out };
+  }
+
   /* circuits: a trace (and a bus lane beside it) from near the middle to the centre of every edge that meets a neighbour,
      jogging at 45 degrees like a board, plus a couple of short stubs */
   function circuitPaths(rand, c, r, area) {
@@ -88,18 +97,20 @@
         pts.push([dx * (start + 0.08 + Math.abs(j)), dy * (start + 0.08 + Math.abs(j))]);
       }
       pts.push([dx * 0.5, dy * 0.5]);
-      paths.push(pts);
+      const axis = horizontal ? 'x' : 'y', index = horizontal ? r : c;
+      const half = Math.sign(horizontal ? c + dx * 0.25 : r + dy * 0.25);
+      paths.push({ pts, ...lineOf(axis, index, half, 0) });
       // a second lane beside it, like a bus; offset along +x or +y so both pieces' halves meet at the edge
       const qx = Math.abs(dy) * 0.055, qy = Math.abs(dx) * 0.055, from = Math.max(start, 0.3) + 0.02;
       const lane = [[dx * from + qx, dy * from + qy], [dx * 0.5 + qx, dy * 0.5 + qy]];
-      paths.push(lane);
+      paths.push({ pts: lane, ...lineOf(axis, index, half, 1) });
     });
     for (let i = 0; i < 2; i++) {
       const sx = (rand() < 0.5 ? -1 : 1) * (0.2 + rand() * 0.14), sy = (rand() < 0.5 ? -1 : 1) * (0.2 + rand() * 0.14);
       const hx = sx > 0 ? -1 : 1, hy = sy > 0 ? -1 : 1, run = 0.06 + rand() * 0.06;
       const a = [sx, sy], b = rand() < 0.5 ? [sx + hx * run, sy] : [sx, sy + hy * run];
       const d = [b[0] + hx * 0.05, b[1] + hy * 0.05];
-      paths.push([a, b, d]);
+      paths.push({ pts: [a, b, d], axis: null, seed: rand(), out: 0 });   // a stub flickers on its own
     }
     return paths;
   }
@@ -125,32 +136,36 @@
      across a segment it is the offset from the centre line, on a joint the offset from its centre */
   const HALO = 0.06;                                       // how far the glow reaches around a trace
   function ribbonGeometry(THREE, paths, cx, cy, born) {
-    const pos = [], along = [], shape = [], idx = [];
+    const pos = [], line = [], shape = [], idx = [];
     const z = TOP + 0.004;
-    const quad = (corners, shapes, la, lb) => {
+    let seed = 0, out = 0;
+    const quad = (corners, shapes, ra, rb) => {
       const i = pos.length / 3;
       corners.forEach(([x, y]) => pos.push(x, y, z));
       shapes.forEach(([u, v]) => shape.push(u, v));
-      along.push(la, la, lb, lb);
+      line.push(ra, seed, out, ra, seed, out, rb, seed, out, rb, seed, out);
       idx.push(i, i + 1, i + 2, i + 1, i + 3, i + 2);
     };
     const disc = (x, y, h, s) => quad([[x - s, y + s], [x - s, y - s], [x + s, y + s], [x + s, y - s]],
       [[-s, s], [-s, -s], [s, s], [s, -s]], h, h);
-    const home = (x, y) => Math.hypot(x + cx, y + cy);    // distance from IT on the finished board
-    paths.forEach(raw => {
-      const pts = soften(raw, 0.05);
+    paths.forEach(p => {
+      const pts = soften(p.pts, 0.05);
+      seed = p.seed; out = p.out;
+      // how far along its line a point sits: distance from IT's row or column on the finished board, or along the stub
+      const run = p.axis === 'x' ? (x) => Math.abs(x + cx) : p.axis === 'y' ? (x, y) => Math.abs(y + cy)
+        : (x, y) => Math.hypot(x - pts[0][0], y - pts[0][1]) * 4;
       for (let i = 0; i < pts.length - 1; i++) {
         const [ax, ay] = pts[i], [bx, by] = pts[i + 1];
         const len = Math.hypot(bx - ax, by - ay) || 1e-6, nx = -(by - ay) / len * HALO, ny = (bx - ax) / len * HALO;
         quad([[ax + nx, ay + ny], [ax - nx, ay - ny], [bx + nx, by + ny], [bx - nx, by - ny]],
-          [[0, HALO], [0, -HALO], [0, HALO], [0, -HALO]], home(ax, ay), home(bx, by));
+          [[0, HALO], [0, -HALO], [0, HALO], [0, -HALO]], run(ax, ay), run(bx, by));
       }
-      pts.forEach(([x, y]) => disc(x, y, home(x, y), HALO));   // round joints and round ends
+      pts.forEach(([x, y]) => disc(x, y, run(x, y), HALO));   // round joints and round ends
     });
-    const n = along.length;
+    const n = pos.length / 3;
     const g = new THREE.BufferGeometry();
     g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
-    g.setAttribute('along', new THREE.Float32BufferAttribute(along, 1));
+    g.setAttribute('line', new THREE.Float32BufferAttribute(line, 3));
     g.setAttribute('shape', new THREE.Float32BufferAttribute(shape, 2));
     g.setAttribute('born', new THREE.Float32BufferAttribute(new Array(n).fill(born), 1));
     g.setIndex(idx);
@@ -173,19 +188,30 @@
   }
 
   const VERT = `
-    attribute float along; attribute float born; attribute vec2 shape;
-    varying float vAlong; varying float vBorn; varying vec2 vShape;
+    attribute vec3 line; attribute float born; attribute vec2 shape;
+    varying vec3 vLine; varying float vBorn; varying vec2 vShape;
     void main() {
-      vAlong = along; vBorn = born; vShape = shape;
+      vLine = line; vBorn = born; vShape = shape;
       gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
     }`;
   const FRAG = `
     uniform vec3 uColor; uniform vec3 uHot;
     uniform float uClock; uniform float uPulse; uniform float uWake;
-    varying float vAlong; varying float vBorn; varying vec2 vShape;
+    varying vec3 vLine; varying float vBorn; varying vec2 vShape;
+    float hash(float n) { return fract(sin(n) * 43758.5453); }
+    // one channel of pulses travelling toward larger s; only some cycles carry a pulse, so they arrive irregularly
+    float pulse(float s, float seed, float density) {
+      float speed = 0.2 + fract(seed * 7.31) * 0.25;
+      float ph = uPulse * speed - s * 0.42 + seed * 11.0;
+      float live = step(1.0 - density, hash(floor(ph) * 1.7 + seed * 97.0));
+      return live * pow(1.0 - fract(ph), 14.0);
+    }
     void main() {
       float on = clamp((uClock - vBorn - 0.55) / 0.5, 0.0, 1.0);
-      float wave = pow(1.0 - fract(uPulse * 0.3 + vAlong * 0.38), 12.0) * uWake;   // pulses come in from the edges to IT
+      float run = vLine.x, seed = vLine.y, outward = vLine.z;
+      float wave = pulse(-run, seed, 0.4)                  // in from the edges, line by line
+                 + pulse(run, fract(seed * 3.7 + 0.31), outward);   // and, now and then, out from the organisation
+      wave = min(wave, 1.0) * uWake;
       float base = mix(0.1, 0.55, uWake);                  // dim until IT is in, then clearly there
       float d = length(vShape), aa = fwidth(d) + 1e-4;
       float core = 1.0 - smoothstep(0.0085 - aa, 0.0085 + aa, d);   // a crisp core inside a soft halo
