@@ -211,6 +211,10 @@
     $$('[data-split]').filter(el => !hero.contains(el)).forEach(el => {
       ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: () => rise(el) });
     });
+    // These get an entrance of their own further down, so they leave the generic fade.
+    const own = $$('.spec[data-reveal], .flow__step[data-reveal], .arch[data-reveal], .roll[data-reveal]');
+    own.forEach(el => el.removeAttribute('data-reveal'));
+
     ScrollTrigger.batch($$('[data-reveal]').filter(el => !hero.contains(el)), { start: 'top 90%', once: true, onEnter: batch => fade(batch) });
 
     // How I use AI: the rail fills with the scroll and each step lights up as the rail reaches it
@@ -235,6 +239,72 @@
       gsap.from($$('.spec > div', entry), { opacity: 0, y: 28, duration: 0.5, ease: 'power2.out', stagger: 0.07,
         scrollTrigger: { trigger: $('.spec', entry), start: 'top 85%', once: true } });
     });
+
+    // Page: a thin line under the header fills with the scroll, so the reader knows how far along they are.
+    const progress = document.createElement('i');
+    progress.className = 'progress'; progress.setAttribute('aria-hidden', 'true');
+    $('#site-header').append(progress);
+    gsap.fromTo(progress, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } });
+
+    // Lists of facts (About, Projects): the rows land one after another instead of the whole list fading at once.
+    $$('.spec').filter(dl => !dl.closest('.xp__entry')).forEach(dl => {
+      gsap.from(dl.children, { opacity: 0, y: 20, duration: 0.5, ease: 'power2.out', stagger: 0.06,
+        scrollTrigger: { trigger: dl, start: 'top 88%', once: true } });
+    });
+
+    // Experience: the outlined title drifts sideways while it crosses the screen.
+    const xpTitle = $('#experience-title');
+    if (xpTitle) gsap.fromTo(xpTitle, { xPercent: 5 }, { xPercent: -5, ease: 'none',
+      scrollTrigger: { trigger: xpTitle, start: 'top bottom', end: 'bottom top', scrub: 0.6 } });
+    // Experience: Inzol's two client projects rise one after the other.
+    $$('.xp__entry--alt .project__aside').forEach(aside => {
+      const titles = $$('.project__item', aside), texts = $$('.project__item-text', aside);
+      titles.forEach((title, i) => gsap.from([title, texts[i]], { opacity: 0, y: 32, duration: 0.6, ease: 'power3.out', delay: i * 0.12,
+        scrollTrigger: { trigger: aside, start: 'top 85%', once: true } }));
+    });
+
+    // Projects: each architecture model opens up from a slightly smaller frame.
+    $$('.arch').forEach(figure => {
+      gsap.from(figure, { opacity: 0, scale: 0.94, duration: 0.9, ease: 'expo.out', clearProps: 'transform',
+        scrollTrigger: { trigger: figure, start: 'top 88%', once: true } });
+    });
+
+    // Machine learning: the numbers count up to their value the first time they are seen.
+    $$('.facts dd').forEach(dd => {
+      const text = dd.textContent, state = { t: 0 };
+      const at = t => text.replace(/\d[\d,]*(?:\.\d+)?/g, token => {
+        const decimals = (token.split('.')[1] || '').length, value = parseFloat(token.replace(/,/g, '')) * t;
+        const shown = value.toFixed(decimals);
+        return token.includes(',') ? Number(shown).toLocaleString('en-US') : shown;
+      });
+      dd.setAttribute('aria-label', text);                   // assistive tech reads the real value, not the count
+      dd.textContent = at(0);
+      gsap.to(state, { t: 1, duration: 1.2, ease: 'power2.out', onUpdate: () => { dd.textContent = at(state.t); },
+        onComplete: () => { dd.textContent = text; }, scrollTrigger: { trigger: dd, start: 'top 90%', once: true } });
+    });
+    // Machine learning: the score writes itself from left to right as it comes up the screen.
+    $$('.roll__plot').forEach(plot => {
+      gsap.fromTo(plot, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', ease: 'none',
+        scrollTrigger: { trigger: plot, start: 'top 92%', end: 'top 45%', scrub: 0.5 } });
+    });
+    $$('.roll__label, .roll__axis, .roll figcaption').forEach(el => {
+      gsap.from(el, { opacity: 0, duration: 0.4, ease: 'power1.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
+    });
+    // Machine learning: the classifier panel rises into place.
+    const panel = $('.feature--panel');
+    if (panel) gsap.from(panel, { opacity: 0, y: 48, scale: 0.98, duration: 0.8, ease: 'expo.out', clearProps: 'transform',
+      scrollTrigger: { trigger: panel, start: 'top 88%', once: true } });
+
+    // How I use AI: each step slides in from the side the rail is on.
+    $$('.flow__step').forEach(step => {
+      gsap.from(step, { opacity: 0, x: 48, duration: 0.6, ease: 'power3.out', clearProps: 'transform',
+        scrollTrigger: { trigger: step, start: 'top 88%', once: true } });
+    });
+
+    // Contact: the address grows to full size as the reader arrives at it.
+    const email = $('.contact__email');
+    if (email) gsap.fromTo(email, { scale: 0.82 }, { scale: 1, ease: 'none',
+      scrollTrigger: { trigger: email, start: 'top 100%', end: 'top 55%', scrub: 0.5 } });
 
     // About: the statement lights up word by word as it is read. The words are a visual copy, like the headings.
     $$('[data-words]').forEach(el => {

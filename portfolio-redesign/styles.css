@@ -505,3 +505,9 @@ html:not(.js) .tryit { display: none; }
 .contact__email { margin-block-start: 1.5rem; font-size: clamp(1.5rem, 9.6vw, 9rem); font-stretch: 62%; font-weight: 800; line-height: 1; letter-spacing: -0.01em; white-space: nowrap; }
 .contact__text { margin-block-start: 1.75rem; }
 .contact__actions, .contact__links { justify-content: center; }
+
+
+/* reading progress: a line on the header's bottom edge, drawn by the motion layer */
+.progress { position: absolute; inset-inline: 0; inset-block-end: -1px; block-size: 2px; background: var(--text); transform-origin: left; pointer-events: none; }
+/* the steps start off to the side before they slide in: the section clips them so the page never scrolls sideways */
+.ai { overflow-x: clip; }
