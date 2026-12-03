@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&amp;family=Chivo+Mono:wght@300..700&amp;display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=20261203c">
 </head>
 <body data-ground="ink">
   <a class="skip" href="#main">Skip to content</a>
@@ -30,6 +30,7 @@
         <li><a href="#projects">My projects</a></li>
         <li><a href="#experience">My experience</a></li>
         <li><a href="#machine-learning">Machine learning</a></li>
+        <li><a href="#ai">How I use AI</a></li>
         <li><a href="#about">About</a></li>
         <li><a class="site-nav__contact" href="#contact">Get in touch</a></li>
       </ul>
@@ -172,6 +173,13 @@
             <h3>OpenBank</h3>
             <p class="project__lede">A banking simulation built around its non-functional requirements. Accounts, transfers, multi-currency and credit cards run on a streaming core, and the test suite does not need a broker to pass.</p>
             <a class="repo-link" href="https://github.com/FelipeMestre/Banking-System">github.com/FelipeMestre/Banking-System</a>
+            <figure class="project__video">
+              <video controls playsinline preload="metadata" width="352" height="237" aria-label="OpenBank demo, 40 seconds, narrated">
+                <source src="assets/openbank/demo.mp4" type="video/mp4">
+                <track kind="captions" src="assets/openbank/demo.en.vtt" srclang="en" label="English">
+              </video>
+              <figcaption>40-second tour: two transfers at the same instant, one approved and one declined, with no locks. The voice is AI-generated with ElevenLabs.</figcaption>
+            </figure>
           </div>
           <dl class="spec" data-reveal>
             <div><dt>Streaming</dt><dd>Kafka in KRaft mode, with 9 consumers</dd></div>
@@ -382,35 +390,131 @@
       </div>
     </section>
 
-    <section class="section" id="about" data-ground="paper" aria-labelledby="about-title">
-      <div class="wrap about__grid">
-        <figure class="about__emblem" data-reveal>
-          <img src="assets/emblem-built-to-scale.svg" width="480" height="360" loading="lazy" alt="Emblem in a vintage screen-print style: a water tower in front of a sun, over the words Built to Scale and the motto Route, Replicate, Recover.">
+    <section class="section ai" id="ai" data-ground="ink" aria-labelledby="ai-title">
+      <div class="wrap">
+        <header class="section-head">
+          <h2 class="display" id="ai-title" data-split>How I use AI</h2>
+          <p data-reveal>AI writes most of my first drafts now. The judgement stays with me: what to build, which trade-off to take, and whether the result is safe to ship.</p>
+        </header>
+
+        <div class="ai__flow">
+          <div class="ai__intro">
+            <p class="ai__kicker" data-reveal>The workflow</p>
+            <h3 class="ai__title" data-reveal>Think first, then let the model type.</h3>
+            <p class="ai__note" data-reveal>Most bad AI code comes from a vague request. Six steps keep the request sharp and the output reviewable.</p>
+          </div>
+          <ol class="flow" id="ai-flow">
+            <li class="flow__rail" aria-hidden="true"><i></i></li>
+            <li class="flow__step" data-reveal>
+              <span class="flow__n" aria-hidden="true">01</span>
+              <h4>Understand the feature</h4>
+              <p>Before any prompt, I read the code it touches and write down what done means: the behaviour, the edge cases and the non-functional limits it has to respect.</p>
+            </li>
+            <li class="flow__step" data-reveal>
+              <span class="flow__n" aria-hidden="true">02</span>
+              <h4>Brief the model</h4>
+              <p>I explain the feature the way I would to a new teammate: the goal, the constraints, the files involved and what is out of scope. The spec quotes each requirement word for word, so nothing is lost in a paraphrase.</p>
+            </li>
+            <li class="flow__step" data-reveal>
+              <span class="flow__n" aria-hidden="true">03</span>
+              <h4>Warm it up</h4>
+              <p>Before asking for code, I ask it to walk me through the current flow and name the risks. If its picture of the system is wrong, I correct it there, where a mistake costs one message instead of a rewrite.</p>
+            </li>
+            <li class="flow__step" data-reveal>
+              <span class="flow__n" aria-hidden="true">04</span>
+              <h4>Orchestrate, don’t just prompt</h4>
+              <p>A stronger model plans the work, splits it into independent units and reviews what comes back. Cheaper models write the units in parallel, each one limited to its own files, with the tests next to the code.</p>
+            </li>
+            <li class="flow__step" data-reveal>
+              <span class="flow__n" aria-hidden="true">05</span>
+              <h4>Ask for alternatives</h4>
+              <p>When a problem has more than one reasonable answer, I ask for two or three, each with its trade-offs, and then I decide. The model proposes; the context and the requirements choose.</p>
+            </li>
+            <li class="flow__step" data-reveal>
+              <span class="flow__n" aria-hidden="true">06</span>
+              <h4>Check what users never see</h4>
+              <p>Every proposal answers the same four questions before it ships. They are the reason a system still works a year later.</p>
+            </li>
+          </ol>
+        </div>
+
+        <ul class="gates" role="list" aria-label="The four questions every change answers" data-reveal>
+          <li><b>Maintainable</b><span>Can someone else change it next year without breaking it?</span></li>
+          <li><b>Reliable</b><span>What happens when a dependency is slow, or down?</span></li>
+          <li><b>Consistent</b><span>Can a retry or a race leave the data half-written?</span></li>
+          <li><b>Scalable</b><span>Does it still hold with ten times the users?</span></li>
+        </ul>
+
+        <figure class="lanes" id="ai-lanes" data-reveal>
+          <figcaption>
+            <p class="ai__kicker">Several tasks at once</p>
+            <p class="lanes__text">When the work splits into simple, independent tasks, each one gets its own git worktree and its own Docker stack: app, database and cache on separate ports. Several copies of the system run side by side, one agent per copy, without stepping on each other. Hard problems still get a single session and my full attention.</p>
+          </figcaption>
+          <ol class="lanes__list" role="list">
+            <li class="lane">
+              <span class="lane__branch">feat/export-csv</span>
+              <span class="lane__stack">app :3001 · db :5433 · redis :6380</span>
+              <span class="lane__bar" aria-hidden="true"><i></i></span>
+              <span class="lane__state">Ready for review</span>
+            </li>
+            <li class="lane">
+              <span class="lane__branch">fix/timezone-report</span>
+              <span class="lane__stack">app :3002 · db :5434 · redis :6381</span>
+              <span class="lane__bar" aria-hidden="true"><i></i></span>
+              <span class="lane__state">Ready for review</span>
+            </li>
+            <li class="lane">
+              <span class="lane__branch">chore/upgrade-deps</span>
+              <span class="lane__stack">app :3003 · db :5435 · redis :6382</span>
+              <span class="lane__bar" aria-hidden="true"><i></i></span>
+              <span class="lane__state">Ready for review</span>
+            </li>
+          </ol>
         </figure>
-        <div>
-          <h2 class="display about__title" id="about-title" data-split>About</h2>
+
+        <div class="tools">
+          <p class="ai__kicker" data-reveal>The toolchain</p>
+          <ul class="tools__grid" role="list">
+            <li class="tool" data-reveal><span class="tool__tag">Environment</span><h4>Claude Code</h4><p>My main workspace. The agent reads, edits and runs the project from the terminal, inside permissions I set, and I review every change it makes.</p></li>
+            <li class="tool" data-reveal><span class="tool__tag">Process</span><h4>Spec-driven development</h4><p>Larger features get a written spec with numbered requirements and a task list. Agents work from the document by reference, so the requirement reaches the code unchanged.</p></li>
+            <li class="tool" data-reveal><span class="tool__tag">Memory</span><h4>Engram</h4><p>Persistent memory across sessions. Decisions, bugs and conventions are saved as they happen, so a new session starts from what the last one learned instead of from zero.</p></li>
+            <li class="tool" data-reveal><span class="tool__tag">Context</span><h4>CodeGraph</h4><p>A local knowledge graph of the codebase: symbols, calls and dependencies. One query returns the code that matters and what a change would touch, instead of reading file after file, so exploring a project costs far fewer tokens.</p></li>
+            <li class="tool" data-reveal><span class="tool__tag">Parallel work</span><h4>Git worktrees</h4><p>One checkout per task, each on its own branch. Agents work on separate copies of the code at the same time, and every task comes back as its own reviewable change.</p></li>
+            <li class="tool" data-reveal><span class="tool__tag">Runtime</span><h4>Docker</h4><p>Each worktree brings up its own containers on its own ports, so several instances of the system run at once and every agent tests against a stack nobody else is touching.</p></li>
+            <li class="tool" data-reveal><span class="tool__tag">Frontend</span><h4>Design skills</h4><p>Rules the agent loads before any interface work: accessibility, layout, typography, colour and motion, with exact values. They turn “make it look good” into checks. This page was built with them.</p></li>
+            <li class="tool" data-reveal><span class="tool__tag">Review</span><h4>System design checks</h4><p>Changes that touch data, security or shared contracts get an independent review from four angles: risk, resilience, readability and reliability.</p></li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="about" data-ground="paper" aria-labelledby="about-title">
+      <div class="wrap">
+        <h2 class="display about__title" id="about-title" data-split>About</h2>
+        <div class="about__intro">
           <p class="about__lede" data-reveal>I’m Felipe Mestre, a full-stack software engineer in Montevideo, Uruguay. Since 2021 I have built scalable SaaS applications, AI-powered products and data-intensive systems, end to end.</p>
           <p class="about__text" data-reveal>I work across modern web technologies, cloud infrastructure and generative AI workflows. What I care about is turning complex business problems into maintainable, high-impact software, through strong engineering practices, automation and thoughtful system design.</p>
-          <h3 class="about__sub">Education and languages</h3>
-          <dl class="spec about__spec" data-reveal>
-            <div><dt>2018 – 2023</dt><dd>Bachelor in Computer Engineering, Universidad Católica del Uruguay</dd></div>
-            <div><dt>2017</dt><dd>Certificate of Proficiency in English, University of Michigan</dd></div>
-            <div><dt>Languages</dt><dd>Spanish and Portuguese, native. English, advanced.</dd></div>
-          </dl>
-          <h3 class="about__sub">Skills</h3>
-          <dl class="spec about__spec" data-reveal>
-            <div><dt>Languages and frameworks</dt><dd>TypeScript, Python, Node.js, ASP.NET, FastAPI</dd></div>
-            <div><dt>AI and LLM</dt><dd>AI agents, Anthropic API, TensorFlow</dd></div>
-            <div><dt>Data and storage</dt><dd>PostgreSQL, Redis, SQL Server</dd></div>
-            <div><dt>Cloud and DevOps</dt><dd>AWS, Azure, Git</dd></div>
-            <div><dt>Frontend</dt><dd>React, Next.js, Angular, Tailwind CSS, ProseMirror</dd></div>
-          </dl>
-          <h3 class="about__sub">How I build</h3>
-          <dl class="principles" data-reveal>
-            <div><dt>Route</dt><dd>Put each request on the shortest path that can answer it. Cache what repeats and keep slow work out of the request.</dd></div>
-            <div><dt>Replicate</dt><dd>Anything that can fail gets a second copy, and the copies stay stateless enough to throw away.</dd></div>
-            <div><dt>Recover</dt><dd>Assume a replica dies mid-request. Health checks, queues and retries decide what the user sees next.</dd></div>
-          </dl>
+        </div>
+        <div class="about__facts">
+          <div>
+            <h3 class="about__sub">Skills</h3>
+            <dl class="spec about__spec" data-reveal>
+              <div><dt>Languages and frameworks</dt><dd>TypeScript, Python, C#, Node.js, ASP.NET, FastAPI, ABP.IO</dd></div>
+              <div><dt>AI and LLM</dt><dd>RAG, Tools, Telemetry, Testing, Anthropic API, OpenRouter, TensorFlow</dd></div>
+              <div><dt>Data and storage</dt><dd>PostgreSQL, Redis, SQL Server. Neon</dd></div>
+              <div><dt>Cloud and DevOps</dt><dd>Azure, AWS, Vercel, Git, Docker</dd></div>
+              <div><dt>Auth</dt><dd>Auth0</dd></div>
+              <div><dt>Frontend</dt><dd>React, Next.js, Angular, Tailwind CSS</dd></div>
+            </dl>
+          </div>
+          <div>
+            <h3 class="about__sub">Education and languages</h3>
+            <dl class="spec about__spec" data-reveal>
+              <div><dt>2018 – 2023</dt><dd>Bachelor in Computer Engineering, Universidad Católica del Uruguay</dd></div>
+              <div><dt>2017</dt><dd>Certificate of Proficiency in English, University of Michigan</dd></div>
+              <div><dt>Languages</dt><dd>Spanish and Portuguese, native. C2 level English.</dd></div>
+            </dl>
+          </div>
         </div>
       </div>
     </section>
@@ -446,6 +550,6 @@
   <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js" defer></script>
   <script src="sim.js" defer></script>
   <script src="scene.js" defer></script>
-  <script src="app.js" defer></script>
+  <script src="app.js?v=20261203c" defer></script>
 </body>
 </html>

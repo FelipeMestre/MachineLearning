@@ -1,0 +1,13 @@
+WEBVTT
+
+1
+00:00:00.000 --> 00:00:11.780
+OpenBank is event-driven. The API never touches a balance: it publishes each transfer to Kafka, and an Apache Flink job decides it.
+
+2
+00:00:11.780 --> 00:00:25.560
+All events for one account share a partition and a Flink task, so they're decided in order. Two transfers at the same instant: one approved, one declined. No locks.
+
+3
+00:00:25.560 --> 00:00:34.620
+Each event carries a dedup key and Flink checkpoints its state, so a retried event is never charged twice.
