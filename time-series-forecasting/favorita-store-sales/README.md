@@ -43,7 +43,10 @@ yearly one from 0.34 to 0.71: the gaps were drowning the real signal.
 **2. Hypotheses were tested, not assumed.**
 The oil price correlates with sales at −0.71, a tempting "economic driver" for an oil-exporting country. But the
 correlation only exists between the *levels* of two opposite trends; month-to-month changes show nothing. The
-model agreed: adding oil features made the out-of-time error worse, so they were dropped. The same discipline
+model agreed: adding oil features made the out-of-time error worse, so they were dropped. A final test gave oil
+every advantage: added to the winning models, even the *actual* oil price of each forecast day (which Kaggle ships
+and the top notebooks use) left the backtest unchanged (0.3791 without oil, 0.3798 with it), because over 16 days
+oil moves a few percent while grocery demand does not react. The same discipline
 corrected two of my own assumptions: the payday effect is asymmetric (days 1–5 of the month sell +20%, the
 mid-month payday does nothing), and school supplies peak twice a year because Ecuador has two school calendars.
 
@@ -87,6 +90,7 @@ Two examples documented in the notebooks:
 | [04_models](04_models.ipynb) | Naive, SARIMA, ridge, LightGBM (two views), GRU and WaveNet with direct and autoregressive multi-step strategies |
 | [05_backtest_and_final_forecast](05_backtest_and_final_forecast.ipynb) | Rolling-origin backtest of hyperparameter configurations and XGBoost; first final forecast |
 | [06_iteration2_and_final_forecast](06_iteration2_and_final_forecast.ipynb) | Ideas from the top Kaggle notebooks tested on the same backtest; final forecast and submission files |
+| [07_oil_experiment](07_oil_experiment.ipynb) | The winning models retrained with oil, known at the origin and as an oracle of the forecast days |
 
 Shared modeling code lives in [`favorita.py`](favorita.py), so the backtest and the final forecast run exactly the
 models compared in `04`.

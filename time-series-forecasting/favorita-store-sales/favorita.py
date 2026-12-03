@@ -70,6 +70,8 @@ class Panel:
         hol = hol[hol.locale.eq("National") & ~hol.transferred]
         self.named_holidays = {name: self.dates.isin(hol.date[hol.description.str.contains(pat, case=False)])
                                .astype("float32") for name, pat in NAMED_HOLIDAYS.items()}
+        oil = pd.read_parquet(DATA / "oil_daily.parquet").set_index("date").oil
+        self.oil = np.log(oil.reindex(self.dates).ffill().bfill()).to_numpy("float32")  # known to 2017-08-31
 
     def pos(self, date):
         return self.dates.get_loc(pd.Timestamp(date))
@@ -204,12 +206,15 @@ def fit_predict_sarima(p: Panel, origin, series_cols, history_days=730):
 
 # ---------------------------------------------------------------- origin-anchored multi-horizon LightGBM
 
-def origin_features(p: Panel, origin, extra=False):
+def origin_features(p: Panel, origin, extra=False, oil=None):
     """One row per (series, horizon h=1..16): features known at `origin`, target = y at origin + h.
 
     Unlike the ≥16-day lags in `03`, every statistic here uses *all* data up to the origin, and the horizon
     is a feature, so day 1 can use yesterday's sales. No value after the origin is ever read, except
     planned covariates (promotions, holidays, calendar) of the target day.
+
+    oil="known" adds the oil price as known at the origin; oil="oracle" also adds the oil price of the target
+    day, which Kaggle ships for the test period but nobody knows in a real forecast (07 measures both).
     """
     o, S, H = p.pos(origin), len(p.series), HORIZON
     y = p.y[:o + 1]
@@ -276,6 +281,12 @@ def origin_features(p: Panel, origin, extra=False):
         rows["workday"] = p.workday[o + 1:o + 1 + H].ravel()
         for name, flag in p.named_holidays.items():
             rows[f"holiday_{name}"] = np.repeat(flag[o + 1:o + 1 + H], S)
+    if oil in ("known", "oracle"):
+        rows["oil_at_origin"] = np.full(H * S, p.oil[o])
+        rows["oil_change_28"] = np.full(H * S, p.oil[o] - p.oil[o - 28])
+    if oil == "oracle":
+        rows["oil_target"] = np.repeat(p.oil[o + 1:o + 1 + H], S)
+        rows["oil_change_to_target"] = rows["oil_target"] - p.oil[o]
     df = pd.DataFrame(rows).astype("float32")
     df["store_nbr"] = pd.Categorical(np.tile(p.series.get_level_values(0), H), categories=np.unique(p.series.get_level_values(0)))
     df["family"] = pd.Categorical(np.tile(p.series.get_level_values(1), H), categories=np.unique(p.series.get_level_values(1)))
@@ -288,16 +299,16 @@ def origin_features(p: Panel, origin, extra=False):
 ORIGIN_FEATURES = None  # filled on first use: every column of origin_features except bookkeeping
 
 
-def fit_predict_lgbm_origin(p: Panel, origin, n_origins=52, params=None, return_model=False, extra=False):
+def fit_predict_lgbm_origin(p: Panel, origin, n_origins=52, params=None, return_model=False, extra=False, oil=None):
     """Train on weekly origins before `origin` (targets fully known), predict the 16 days after `origin`."""
     global ORIGIN_FEATURES
     origins = [origin - 7 * (k + 3) * DAY for k in range(n_origins)]  # same weekday, targets end before origin
-    train = pd.concat([origin_features(p, o, extra) for o in origins if o - 112 * DAY >= TRAIN_START],
+    train = pd.concat([origin_features(p, o, extra, oil) for o in origins if o - 112 * DAY >= TRAIN_START],
                       ignore_index=True)
     train = train[train.y.notna() & ~train.dead]
     ORIGIN_FEATURES = [c for c in train.columns if c not in ("col", "y", "dead")]
     model = make_regressor(params).fit(train[ORIGIN_FEATURES], train.y)
-    test = origin_features(p, origin, extra)
+    test = origin_features(p, origin, extra, oil)
     pred = model.predict(test[ORIGIN_FEATURES]).reshape(HORIZON, len(p.series))
     out = p.to_long(origin, pred)
     return (out, model) if return_model else out
@@ -310,18 +321,25 @@ RECURSIVE_PARAMS = dict(objective="regression", learning_rate=0.05, num_leaves=6
                         verbose=-1, n_jobs=-1, random_state=42)
 
 
-def _recursive_rows(p: Panel, y, t, cols, lags):
-    """Features to predict day t from days before t: raw lags, short means, and known covariates of day t."""
+def _recursive_rows(p: Panel, y, t, cols, lags, oil=None, o=None):
+    """Features to predict day t from days before t: raw lags, short means, and known covariates of day t.
+
+    oil="known": the last oil price known when forecasting (day t-1, frozen at the origin o after it);
+    oil="oracle": the oil price of day t itself.
+    """
     lag = np.stack([y[t - k, cols] for k in range(1, lags + 1)], axis=-1)  # (n, lags)
     promo = np.vstack([p.promo, np.zeros((1, p.promo.shape[1]), "float32")])
     day = p.dates[t] if t < len(p.dates) else p.dates[-1] + (t - len(p.dates) + 1) * DAY
-    known = np.stack([promo[t, cols], promo[t - 1, cols], promo[t + 1, cols], p.holiday[t, cols],
-                      p.holiday_local[t, cols], np.full(len(cols), day.dayofweek), np.full(len(cols), day.day),
-                      np.nanmean(lag[:, :7], axis=1), y[t - 364, cols], p.store_idx[cols]], axis=-1)
-    return np.concatenate([lag, known], axis=1).astype("float32")
+    known = [promo[t, cols], promo[t - 1, cols], promo[t + 1, cols], p.holiday[t, cols],
+             p.holiday_local[t, cols], np.full(len(cols), day.dayofweek), np.full(len(cols), day.day),
+             np.nanmean(lag[:, :7], axis=1), y[t - 364, cols], p.store_idx[cols]]
+    if oil is not None:
+        d = t if oil == "oracle" else min(t - 1, o)
+        known += [np.full(len(cols), p.oil[d]), np.full(len(cols), p.oil[d] - p.oil[d - 28])]
+    return np.concatenate([lag, np.stack(known, axis=-1)], axis=1).astype("float32")
 
 
-def fit_predict_recursive(p: Panel, origin, lags=63, train_days=730, params=None):
+def fit_predict_recursive(p: Panel, origin, lags=63, train_days=730, params=None, oil=None):
     """One model per family, trained one step ahead, then rolled forward 16 times feeding its own predictions.
 
     This is the strategy of the best public Kaggle notebooks (Darts LightGBMModel with output_chunk_length=1).
@@ -338,13 +356,13 @@ def fit_predict_recursive(p: Panel, origin, lags=63, train_days=730, params=None
         if len(cols) == 0:
             continue
         targets = range(max(o - train_days + 1, p.pos(TRAIN_START) + lags), o + 1)
-        X = np.concatenate([_recursive_rows(p, y, t, cols, lags) for t in targets])
+        X = np.concatenate([_recursive_rows(p, y, t, cols, lags, oil, o) for t in targets])
         target = np.concatenate([y[t, cols] for t in targets])
         keep = np.isfinite(target)
         model = lgb.LGBMRegressor(**(params or RECURSIVE_PARAMS)).fit(
             X[keep], target[keep], categorical_feature=[store_feature])
         for h in range(1, HORIZON + 1):
-            step = np.clip(model.predict(_recursive_rows(p, y, o + h, cols, lags)), 0, None)
+            step = np.clip(model.predict(_recursive_rows(p, y, o + h, cols, lags, oil, o)), 0, None)
             y[o + h, cols] = step
             pred[h - 1, cols] = step
     return p.to_long(origin, np.nan_to_num(pred))
