@@ -18,10 +18,10 @@ Branch: claude/forecast-projects-check-f92a1a · Delivery: ask-on-risk · Runner
 | T1 | S1, S4 | Data cleaning notebook (`01_data_cleaning.ipynb`) | inline | done (all notebook asserts pass) | see git log |
 | T2 | S1 | Seasonality analysis (decomposition, ACF/PACF, differencing) | inline | done (notebook runs clean) | see git log |
 | T3 | S1 | Feature engineering and selection | inline | done (leakage asserts pass) | see git log |
-| T4 | S2 | Models: naive, SARIMA, linear, GBM, RNN, multi-step | inline | pending | |
-| T5 | S2 | Time-based backtesting and evaluation (RMSLE) | inline | pending | |
-| T6 | S3 | README with results and Kaggle submission | inline | pending | |
-| T7 | S5 | Iterate on models until the backtest result is good | inline | pending | |
+| T4 | S2 | Models: naive, SARIMA, linear, GBM, RNN, multi-step | inline | done | 5e4850e |
+| T5 | S2 | Time-based backtesting and evaluation (RMSLE) | inline | done | 33be2e3 |
+| T6 | S3 | README with results and Kaggle submission | inline | README done; submission awaits user OK | see git log |
+| T7 | S5 | Iterate on models until the backtest result is good | inline | done: 0.3834 -> 0.3791 | see git log |
 
 ## Log
 
@@ -33,3 +33,4 @@ Branch: claude/forecast-projects-check-f92a1a · Delivery: ask-on-risk · Runner
 - L6 (2026-12-02): "Sí, seguí". T3 done. Every past-sales feature is lagged >=16 days. Single-group ablation was misleading because lags and rolling are redundant, so selection uses backward group elimination plus a permutation trim confirmed by CV. CV RMSLE went from 0.4114 (38 features) to 0.4057 (24); the seasonal naive scores 0.643. Oil, lags and transactions were dropped (oil hurts by 0.0037). Selection used only 2 folds; T5 must re-check with more windows. Next: T4 models.
 - L7 (2026-12-02): "SEgui el proceso, todas las etapas. Y despues segui iterando y probando hasta que obtengas un buen resultado". favorita.py holds the shared model code. TF must be imported before pandas (deadlock otherwise). LightGBM scores 0.4008 on the holdout (origin 2017-07-30).
 - L8 (2026-12-03): "Primero hace todas las tareas que no requieran ejecuciones caras. Así no pierdo tiempo". Cheap work done while 05 runs: the test promotions show an isolated 1.9x spike on 2017-08-16 (47/54 stores), with no precedent in train. Zero rule: 7-21 day dead series rarely sell again (4-9% of days), so zero beats their 56-day mean. favorita.py gained extra origin features (cross-series, promo history, last year, named holidays) and fit_predict_recursive (per-family one-step LightGBM). 06 notebook builder written (iteration 2 plus a promo-repaired submission variant), not executed yet. README gained leakage and Kaggle-research sections.
+- L9 (2026-12-03): Iteration 2 done: the 9-model ensemble (LGBM+XGB views with extra features, two training windows, recursive per-family views) scores backtest 0.3791 vs 0.3834, winning 5/5 windows. data/submission.csv and data/submission_promo_repaired.csv are written. A stray notebook built into the repo root cost one rerun; builders now use absolute paths. Next: the user decides on the Kaggle submission.
