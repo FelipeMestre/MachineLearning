@@ -1,10 +1,12 @@
 """Turn POP909 songs into aligned (melody, accompaniment) beat-relative token examples.
 
 REMI-style events on a sixteenth-note grid taken from the song's beat annotations:
-every bar starts with BAR, and each note is [POSITION] VELOCITY PITCH DURATION
-(POSITION only when it changes, so a chord shares one). Times never appear in
-seconds, so the model sees the pulse directly instead of guessing it from
-10 ms time shifts.
+every bar starts with a BAR token that carries its length in beats, and each
+note is [POSITION] VELOCITY PITCH DURATION (POSITION only when it changes, so a
+chord shares one). Times never appear in seconds, so the model sees the pulse
+directly instead of guessing it from 10 ms time shifts. Bar lengths matter:
+POP909 has 2, 3, 5 and 6-beat bars, and the melody's BAR tokens tell the
+decoder how long each accompaniment bar is.
 
 Pure numpy/pretty_midi code, so it can be tested without TensorFlow.
 """
@@ -12,13 +14,14 @@ import numpy as np
 import pretty_midi
 
 STEPS_PER_BEAT = 4       # sixteenth notes
-MAX_POSITION = 32        # positions per bar: up to 8 beats
+MAX_BAR_BEATS = 8
+MAX_POSITION = MAX_BAR_BEATS * STEPS_PER_BEAT
 MAX_DURATION = 32        # in sixteenths: two 4/4 bars
 VELOCITY_BINS = 8
 
 PADDING_TOKEN = np.float32(0.0)
-BAR = 1
-POSITION_OFFSET = 2
+BAR_OFFSET = 1                                  # bar of k beats (1..MAX_BAR_BEATS) -> offset + k - 1
+POSITION_OFFSET = BAR_OFFSET + MAX_BAR_BEATS
 PITCH_OFFSET = POSITION_OFFSET + MAX_POSITION
 DURATION_OFFSET = PITCH_OFFSET + 128            # duration d (1..MAX_DURATION) -> offset + d - 1
 VELOCITY_OFFSET = DURATION_OFFSET + MAX_DURATION
@@ -85,11 +88,20 @@ def quantize(notes, beat_times, semitones=0):
     return q[np.lexsort((q[:, 1], q[:, 0]))]
 
 
+def bar_token(beats):
+    """BAR token of a bar with this many beats; longer bars share the last token."""
+    return BAR_OFFSET + min(max(int(beats), 1), MAX_BAR_BEATS) - 1
+
+
+def is_bar(token):
+    return BAR_OFFSET <= int(token) < POSITION_OFFSET
+
+
 def bar_tokens(q, starts, first_bar, n_bars):
     """Tokens of bars [first_bar, first_bar + n_bars), one BAR token per bar even if empty."""
     tokens = []
     for b in range(first_bar, min(first_bar + n_bars, len(starts) - 1)):
-        tokens.append(BAR)
+        tokens.append(bar_token((starts[b + 1] - starts[b]) // STEPS_PER_BEAT))
         position = None
         in_bar = q[(q[:, 0] >= starts[b]) & (q[:, 0] < starts[b + 1])]
         for start, pitch, duration, velocity in in_bar:
@@ -140,14 +152,15 @@ def song_to_examples(melody_notes, piano_notes, beat_times, downbeats, semitones
 def tokens_to_notes(tokens, seconds_per_beat=0.5):
     """Inverse of the tokenization, for listening: drops special tokens.
 
-    shortcut: assumes every bar has four beats and a constant tempo; melody and
-    piano decoded the same way stay aligned, but odd bars are stretched.
+    Bars take the length their BAR token says. shortcut: the tempo is constant.
     """
-    notes, bar, position, velocity, pitch = [], -1, 0, 64, None
+    notes, bar_start, bar_steps, position, velocity, pitch = [], 0, 0, 0, 64, None
     step_seconds = seconds_per_beat / STEPS_PER_BEAT
     for token in (int(t) for t in tokens):
-        if token == BAR:
-            bar, position = bar + 1, 0
+        if is_bar(token):
+            bar_start += bar_steps
+            bar_steps = (token - BAR_OFFSET + 1) * STEPS_PER_BEAT
+            position = 0
         elif POSITION_OFFSET <= token < PITCH_OFFSET:
             position = token - POSITION_OFFSET
         elif VELOCITY_OFFSET <= token < START_OF_SENTENCE:
@@ -155,7 +168,7 @@ def tokens_to_notes(tokens, seconds_per_beat=0.5):
         elif PITCH_OFFSET <= token < DURATION_OFFSET:
             pitch = token - PITCH_OFFSET
         elif DURATION_OFFSET <= token < VELOCITY_OFFSET and pitch is not None:
-            start = (max(bar, 0) * 4 * STEPS_PER_BEAT + position) * step_seconds
+            start = (bar_start + position) * step_seconds
             end = start + (token - DURATION_OFFSET + 1) * step_seconds
             notes.append(pretty_midi.Note(velocity=velocity, pitch=pitch, start=start, end=end))
             pitch = None

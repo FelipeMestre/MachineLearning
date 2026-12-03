@@ -74,7 +74,7 @@ def test_off_grid_notes_snap_and_chords_share_one_position():
 
     positions = [t for t in tokens if tk.POSITION_OFFSET <= t < tk.PITCH_OFFSET]
     assert positions == [tk.POSITION_OFFSET + 6]
-    assert tokens.count(tk.BAR) == 2  # the empty second bar still has its BAR
+    assert tokens.count(tk.bar_token(4)) == 2  # the empty second bar still has its BAR
 
 
 def test_pickup_becomes_a_short_bar_and_notes_before_the_first_beat_are_dropped():
@@ -87,8 +87,20 @@ def test_pickup_becomes_a_short_bar_and_notes_before_the_first_beat_are_dropped(
     assert starts[:3].tolist() == [0, 8, 24]
     assert q[:, :2].tolist() == [[1, 60], [9, 62]]
     tokens = tk.bar_tokens(q, starts, 0, 2)
-    assert tokens[0] == tk.BAR and tokens[1] == tk.POSITION_OFFSET + 1
-    assert tokens.index(tk.BAR, 1) < tokens.index(tk.PITCH_OFFSET + 62)
+    assert tokens[0] == tk.bar_token(2) and tokens[1] == tk.POSITION_OFFSET + 1
+    assert tokens.index(tk.bar_token(4)) < tokens.index(tk.PITCH_OFFSET + 62)
+
+
+def test_bar_tokens_carry_the_bar_length_and_decoding_uses_it():
+    beat_times, _ = _song(4)
+    downbeats = np.array([0, 4, 10])  # bars of 4, 6 and 4 beats
+    notes = [_note(0, 60), _note(36, 62), _note(40, 64)]  # the second one is 20 sixteenths into the 6-beat bar
+    tokens = tk.bar_tokens(tk.quantize(notes, beat_times), tk.bar_starts(downbeats, 14, 40), 0, 3)
+
+    assert [t for t in tokens if tk.is_bar(t)] == [tk.bar_token(4), tk.bar_token(6), tk.bar_token(4)]
+    decoded = sorted((round(n.start / STEP), n.pitch) for n in tk.tokens_to_notes(tokens, SECONDS_PER_BEAT))
+    assert decoded == [(0, 60), (36, 62), (40, 64)]  # nothing from the long bar lands on the next one
+    assert tk.bar_token(12) == tk.bar_token(tk.MAX_BAR_BEATS) < tk.POSITION_OFFSET
 
 
 def test_loud_and_long_notes_stay_in_their_token_ranges():
