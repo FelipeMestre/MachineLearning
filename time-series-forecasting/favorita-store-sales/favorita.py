@@ -16,6 +16,18 @@ HORIZON = 16
 PAST = 56  # days of history the neural networks see
 TRAIN_START = pd.Timestamp("2015-06-01")  # every family is recorded from here on
 DAY = pd.Timedelta(days=1)
+RAW = Path("data")
+# National holidays with their own effect (Kaggle notebooks found these matter more than a generic flag).
+NAMED_HOLIDAYS = {"navidad": "navidad", "mothers_day": "dia de la madre", "football": "mundial|futbol",
+                  "earthquake": "terremoto", "new_year": "primer dia del ano"}
+
+
+def group_mean(values, groups):
+    """Mean of `values` (NaN ignored) within each group, broadcast back to every member."""
+    ok = np.isfinite(values)
+    sums = np.bincount(groups, weights=np.where(ok, values, 0.0))
+    counts = np.bincount(groups, weights=ok.astype(float))
+    return (sums / np.maximum(counts, 1))[groups].astype("float32")
 
 
 def rmsle(y_log, pred_log):
@@ -48,6 +60,16 @@ class Panel:
         self.store_idx = pd.factorize(self.series.get_level_values(0), sort=True)[0]
         self.family_idx = pd.factorize(self.series.get_level_values(1), sort=True)[0]
         self.n_stores, self.n_families = self.store_idx.max() + 1, self.family_idx.max() + 1
+        self.holiday_local = np.nan_to_num(wide("holiday_local"))
+        self.workday = np.nan_to_num(wide("workday"))
+        stores = pd.read_csv(RAW / "stores.csv").set_index("store_nbr")
+        store_of = self.series.get_level_values(0)
+        self.store_type = pd.factorize(stores.loc[store_of, "type"].to_numpy(), sort=True)[0]
+        self.store_state = pd.factorize(stores.loc[store_of, "state"].to_numpy(), sort=True)[0]
+        hol = pd.read_csv(RAW / "holidays_events.csv", parse_dates=["date"])
+        hol = hol[hol.locale.eq("National") & ~hol.transferred]
+        self.named_holidays = {name: self.dates.isin(hol.date[hol.description.str.contains(pat, case=False)])
+                               .astype("float32") for name, pat in NAMED_HOLIDAYS.items()}
 
     def pos(self, date):
         return self.dates.get_loc(pd.Timestamp(date))
@@ -102,6 +124,21 @@ LGB_PARAMS = dict(objective="regression", learning_rate=0.05, num_leaves=127, mi
                   n_estimators=800, verbose=-1, n_jobs=-1, random_state=42)
 
 
+XGB_PARAMS = dict(backend="xgboost", n_estimators=800, learning_rate=0.05, max_depth=8, min_child_weight=100,
+                  subsample=0.8, colsample_bytree=0.8, reg_lambda=1.0, tree_method="hist",
+                  enable_categorical=True, max_cat_to_onehot=1, n_jobs=-1, random_state=42)
+
+
+def make_regressor(params=None):
+    """LightGBM by default; params with backend="xgboost" build an XGBoost model with the same interface."""
+    params = dict(params or LGB_PARAMS)
+    if params.pop("backend", "lightgbm") == "xgboost":
+        import xgboost as xgb
+        return xgb.XGBRegressor(**params)
+    import lightgbm as lgb
+    return lgb.LGBMRegressor(**params)
+
+
 def train_rows(p: Panel, origin, start=TRAIN_START):
     f = p.features
     rows = (f.split == "train") & f.y.notna() & f.date.between(start, origin)
@@ -110,10 +147,10 @@ def train_rows(p: Panel, origin, start=TRAIN_START):
 
 
 def fit_predict_lgbm(p: Panel, origin, cols=None, params=None, start=TRAIN_START):
-    import lightgbm as lgb
+    """Gradient boosting on the ≥16-day-lag features of `03` (LightGBM, or XGBoost via params)."""
     cols = cols or p.selected
     tr = train_rows(p, origin, start=start)
-    model = lgb.LGBMRegressor(**(params or LGB_PARAMS)).fit(p.features.loc[tr, cols], p.features.loc[tr, "y"])
+    model = make_regressor(params).fit(p.features.loc[tr, cols], p.features.loc[tr, "y"])
     rows = p.window_rows(origin)
     return pd.Series(model.predict(p.features.loc[rows, cols]), index=p.features.index[rows]), model
 
@@ -167,7 +204,7 @@ def fit_predict_sarima(p: Panel, origin, series_cols, history_days=730):
 
 # ---------------------------------------------------------------- origin-anchored multi-horizon LightGBM
 
-def origin_features(p: Panel, origin):
+def origin_features(p: Panel, origin, extra=False):
     """One row per (series, horizon h=1..16): features known at `origin`, target = y at origin + h.
 
     Unlike the ≥16-day lags in `03`, every statistic here uses *all* data up to the origin, and the horizon
@@ -186,6 +223,20 @@ def origin_features(p: Panel, origin):
     stats["last_value"] = pd.DataFrame(y[-28:]).ffill().to_numpy()[-1]
     stats["promo_mean_28"] = p.promo[o - 27:o + 1].mean(axis=0)
     stats["promo_sum_next_16"] = p.promo[o + 1:o + 1 + H].sum(axis=0)
+    if extra:  # ideas from the top Kaggle notebooks, see 05
+        fam, store = p.family_idx, p.store_idx
+        groups = {"family": fam, "type_family": p.store_type * p.n_families + fam,
+                  "state_family": p.store_state * p.n_families + fam, "store": store}
+        for name, g in groups.items():  # cross-series levels: what similar series are doing
+            stats[f"{name}_mean_28"] = group_mean(stats["mean_28"], g)
+            stats[f"{name}_trend_7_28"] = group_mean(stats["mean_7"] - stats["mean_28"], g)
+        yy, pp = y[-91:], p.promo[o - 90:o + 1]  # promotion history: how much this series reacts to promos
+        on, off = (pp > 0) & np.isfinite(yy), (pp == 0) & np.isfinite(yy)
+        mu = np.nan_to_num(np.nanmean(yy, axis=0))
+        on_mean = (np.where(on, yy, 0).sum(axis=0) + 3 * mu) / (on.sum(axis=0) + 3)
+        off_mean = (np.where(off, yy, 0).sum(axis=0) + 3 * mu) / (off.sum(axis=0) + 3)
+        stats["promo_lift_91"] = on_mean - off_mean
+        stats["promo_share_91"] = on.sum(axis=0) / np.maximum(np.isfinite(yy).sum(axis=0), 1)
 
     # Same weekday as the target day: the last 4 and 8 occurrences up to the origin.
     weekday_means = {}
@@ -212,6 +263,19 @@ def origin_features(p: Panel, origin):
     hol = np.vstack([p.holiday, np.zeros((1, S), "float32")])
     rows["day_before_national_holiday"] = hol[o + 2:o + 2 + H].ravel()
     rows["day_after_national_holiday"] = hol[o:o + H].ravel()
+    if extra:
+        tp = p.promo[o + 1:o + 1 + H]
+        weekday_promo = np.stack([p.promo[[o - jj - 7 * m for m in range(8)]].mean(axis=0) for jj in range(7)])
+        rows["promo_vs_weekday_8w"] = (tp - weekday_promo[j]).ravel()
+        rows["family_promo_today"] = np.stack([group_mean(tp[k], p.family_idx) for k in range(H)]).ravel()
+        rows["store_promo_today"] = np.stack([group_mean(tp[k], p.store_idx) for k in range(H)]).ravel()
+        last_year = np.stack([np.nanmean(p.y[o + hh - 367:o + hh - 360], axis=0) for hh in range(1, H + 1)])
+        rows["last_year_7d"] = last_year.ravel()  # same weekday ±3 days one year (364 days) earlier
+        rows["last_year_vs_mean_28"] = (last_year - stats["mean_28"]).ravel()
+        rows["holiday_local"] = p.holiday_local[o + 1:o + 1 + H].ravel()
+        rows["workday"] = p.workday[o + 1:o + 1 + H].ravel()
+        for name, flag in p.named_holidays.items():
+            rows[f"holiday_{name}"] = np.repeat(flag[o + 1:o + 1 + H], S)
     df = pd.DataFrame(rows).astype("float32")
     df["store_nbr"] = pd.Categorical(np.tile(p.series.get_level_values(0), H), categories=np.unique(p.series.get_level_values(0)))
     df["family"] = pd.Categorical(np.tile(p.series.get_level_values(1), H), categories=np.unique(p.series.get_level_values(1)))
@@ -224,19 +288,66 @@ def origin_features(p: Panel, origin):
 ORIGIN_FEATURES = None  # filled on first use: every column of origin_features except bookkeeping
 
 
-def fit_predict_lgbm_origin(p: Panel, origin, n_origins=52, params=None, return_model=False):
+def fit_predict_lgbm_origin(p: Panel, origin, n_origins=52, params=None, return_model=False, extra=False):
     """Train on weekly origins before `origin` (targets fully known), predict the 16 days after `origin`."""
-    import lightgbm as lgb
     global ORIGIN_FEATURES
     origins = [origin - 7 * (k + 3) * DAY for k in range(n_origins)]  # same weekday, targets end before origin
-    train = pd.concat([origin_features(p, o) for o in origins if o - 112 * DAY >= TRAIN_START], ignore_index=True)
+    train = pd.concat([origin_features(p, o, extra) for o in origins if o - 112 * DAY >= TRAIN_START],
+                      ignore_index=True)
     train = train[train.y.notna() & ~train.dead]
     ORIGIN_FEATURES = [c for c in train.columns if c not in ("col", "y", "dead")]
-    model = lgb.LGBMRegressor(**(params or LGB_PARAMS)).fit(train[ORIGIN_FEATURES], train.y)
-    test = origin_features(p, origin)
+    model = make_regressor(params).fit(train[ORIGIN_FEATURES], train.y)
+    test = origin_features(p, origin, extra)
     pred = model.predict(test[ORIGIN_FEATURES]).reshape(HORIZON, len(p.series))
     out = p.to_long(origin, pred)
     return (out, model) if return_model else out
+
+
+# ---------------------------------------------------------------- recursive per-family LightGBM (Darts-style)
+
+RECURSIVE_PARAMS = dict(objective="regression", learning_rate=0.05, num_leaves=63, min_child_samples=50,
+                        feature_fraction=0.8, bagging_fraction=0.8, bagging_freq=1, n_estimators=300,
+                        verbose=-1, n_jobs=-1, random_state=42)
+
+
+def _recursive_rows(p: Panel, y, t, cols, lags):
+    """Features to predict day t from days before t: raw lags, short means, and known covariates of day t."""
+    lag = np.stack([y[t - k, cols] for k in range(1, lags + 1)], axis=-1)  # (n, lags)
+    promo = np.vstack([p.promo, np.zeros((1, p.promo.shape[1]), "float32")])
+    day = p.dates[t] if t < len(p.dates) else p.dates[-1] + (t - len(p.dates) + 1) * DAY
+    known = np.stack([promo[t, cols], promo[t - 1, cols], promo[t + 1, cols], p.holiday[t, cols],
+                      p.holiday_local[t, cols], np.full(len(cols), day.dayofweek), np.full(len(cols), day.day),
+                      np.nanmean(lag[:, :7], axis=1), y[t - 364, cols], p.store_idx[cols]], axis=-1)
+    return np.concatenate([lag, known], axis=1).astype("float32")
+
+
+def fit_predict_recursive(p: Panel, origin, lags=63, train_days=730, params=None):
+    """One model per family, trained one step ahead, then rolled forward 16 times feeding its own predictions.
+
+    This is the strategy of the best public Kaggle notebooks (Darts LightGBMModel with output_chunk_length=1).
+    """
+    import lightgbm as lgb
+    o = p.pos(origin)
+    y = p.y.copy()
+    y[o + 1:] = np.nan
+    pred = np.full((HORIZON, len(p.series)), np.nan, dtype="float32")
+    dead = p.dead_series(origin)
+    store_feature = lags + 9  # column index of the store id in _recursive_rows
+    for f in range(p.n_families):
+        cols = np.flatnonzero((p.family_idx == f) & ~dead)
+        if len(cols) == 0:
+            continue
+        targets = range(max(o - train_days + 1, p.pos(TRAIN_START) + lags), o + 1)
+        X = np.concatenate([_recursive_rows(p, y, t, cols, lags) for t in targets])
+        target = np.concatenate([y[t, cols] for t in targets])
+        keep = np.isfinite(target)
+        model = lgb.LGBMRegressor(**(params or RECURSIVE_PARAMS)).fit(
+            X[keep], target[keep], categorical_feature=[store_feature])
+        for h in range(1, HORIZON + 1):
+            step = np.clip(model.predict(_recursive_rows(p, y, o + h, cols, lags)), 0, None)
+            y[o + h, cols] = step
+            pred[h - 1, cols] = step
+    return p.to_long(origin, np.nan_to_num(pred))
 
 
 # ---------------------------------------------------------------- neural networks (Géron ch.15)
