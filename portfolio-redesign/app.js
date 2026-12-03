@@ -240,6 +240,9 @@
         scrollTrigger: { trigger: $('.spec', entry), start: 'top 85%', once: true } });
     });
 
+    // Key phrases: their rule draws itself the first time they are on screen.
+    $$('.hl').forEach(el => ScrollTrigger.create({ trigger: el, start: 'top 85%', once: true, onEnter: () => el.classList.add('is-in') }));
+
     // Page: a thin line under the header fills with the scroll, so the reader knows how far along they are.
     const progress = document.createElement('i');
     progress.className = 'progress'; progress.setAttribute('aria-hidden', 'true');
@@ -308,18 +311,34 @@
 
     // About: the statement lights up word by word as it is read. The words are a visual copy, like the headings.
     $$('[data-words]').forEach(el => {
-      const text = el.textContent.trim();
+      const text = el.textContent.trim().replace(/\s+/g, ' '), parts = Array.from(el.childNodes);
       el.textContent = '';
       const real = document.createElement('span'); real.className = 'sr-only'; real.textContent = text;
       const show = document.createElement('span'); show.setAttribute('aria-hidden', 'true');
-      text.split(/\s+/).forEach((word, i) => {
-        if (i) show.append(' ');
-        const w = document.createElement('span'); w.textContent = word; show.append(w);
+      parts.forEach(node => {                                // words inside <em> keep their emphasis
+        const key = node.nodeType === 1;
+        node.textContent.split(/(\s+)/).forEach(part => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { show.append(' '); return; }
+          const w = document.createElement('span'); w.textContent = part;
+          if (key) w.className = 'is-key';
+          show.append(w);
+        });
       });
       el.append(real, show);
       gsap.fromTo(show.children, { opacity: 0.2 }, { opacity: 1, ease: 'none', stagger: 0.1,
         scrollTrigger: { trigger: el, start: 'top 85%', end: 'bottom 55%', scrub: 0.3 } });
     });
+  }
+
+  /* ---- a soft light follows the pointer across the classifier panel -------- */
+  function spotlight() {
+    if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+    $$('.feature--panel').forEach(panel => panel.addEventListener('pointermove', e => {
+      const r = panel.getBoundingClientRect();
+      panel.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+      panel.style.setProperty('--my', (e.clientY - r.top) + 'px');
+    }, { passive: true }));
   }
 
   /* ---- the puzzle hero: IT in the middle of the business ------------------ */
@@ -346,7 +365,7 @@
     });
   }
 
-  nav(); copyEmail(); dogs();
+  nav(); copyEmail(); dogs(); spotlight();
   try { motion(); } catch (err) { root.classList.remove('motion'); }
   puzzle(); diagrams();
 })();
