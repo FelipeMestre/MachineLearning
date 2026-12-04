@@ -8,7 +8,7 @@
 const TEAL = 0x94cbbd;
 const B = { c0: -10, c1: 7, r0: -8, r1: 8 };            // enough board to fill any hero, wide or tall
 const DEPTH = 0.14, BEVEL = 0.025, TOP = DEPTH + BEVEL, TILT = -0.36;
-const SPEED = 1.6;                                       // how fast the scene's clock runs: the assembly and the circuit pulses alike
+const SPEED = 2;                                       // how fast the scene's clock runs: the assembly and the circuit pulses alike
 const IT_LANDS = 2.0;                                   // seconds: when IT locks in and the circuits wake
 const EXTENT = 3.6;                                      // the camera frames the organisation and stays there while the board grows
 const AREAS = [                                          // [column, row], row grows upward; order is the order they lock in
