@@ -1,4 +1,5 @@
 "use client";
+import { Check, Copy } from "lucide-react";
 
 import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
@@ -26,6 +27,7 @@ export function CopyEmailButton({ email }: { email: string }) {
   return (
     <>
       <Button variant="outline" onClick={copy}>
+        {state === "copied" ? <Check className="icon" aria-hidden="true" /> : <Copy className="icon" aria-hidden="true" />}
         {LABEL[state]}
       </Button>
       <span className="sr-only" role="status">

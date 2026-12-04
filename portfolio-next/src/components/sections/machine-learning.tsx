@@ -1,3 +1,5 @@
+import { Dog, Hash, ImageUp, Images, ListOrdered, Music, Scissors, Split, Target, Timer, Type } from "lucide-react";
+import { BrandIcon } from "@/components/brand-icon";
 import { PianoRoll } from "@/components/piano-roll";
 
 export function MachineLearning() {
@@ -16,14 +18,14 @@ export function MachineLearning() {
               the chords to serve as backing track for that melody. It is a transformer model made with Keras
             </p>
             <dl className="facts">
-              <div><dt>Songs in POP909 dataset</dt><dd>909</dd></div>
-              <div><dt>Train, validation, test (by song)</dt><dd>727 / 90 / 92</dd></div>
-              <div><dt>Training segments</dt><dd>39,111</dd></div>
-              <div><dt>Window, every 4 seconds</dt><dd>16 s</dd></div>
-              <div><dt>Tokens per sequence</dt><dd>1,024</dd></div>
-              <div><dt>Token vocabulary</dt><dd>391</dd></div>
+              <div><dt><Music className="icon" aria-hidden="true" />Songs in POP909 dataset</dt><dd>909</dd></div>
+              <div><dt><Split className="icon" aria-hidden="true" />Train, validation, test (by song)</dt><dd>727 / 90 / 92</dd></div>
+              <div><dt><Scissors className="icon" aria-hidden="true" />Training segments</dt><dd>39,111</dd></div>
+              <div><dt><Timer className="icon" aria-hidden="true" />Window, every 4 seconds</dt><dd>16 s</dd></div>
+              <div><dt><Hash className="icon" aria-hidden="true" />Tokens per sequence</dt><dd>1,024</dd></div>
+              <div><dt><Type className="icon" aria-hidden="true" />Token vocabulary</dt><dd>391</dd></div>
             </dl>
-            <a className="repo-link" target="_blank" rel="noopener noreferrer" href="https://github.com/FelipeMestre/MachineLearning/tree/main/neural-networks-from-scratch/transformer">neural-networks-from-scratch/transformer</a>
+            <a className="repo-link" target="_blank" rel="noopener noreferrer" href="https://github.com/FelipeMestre/MachineLearning/tree/main/neural-networks-from-scratch/transformer"><BrandIcon name="github" />neural-networks-from-scratch/transformer</a>
           </div>
           <figure className="roll" data-reveal>
             <p className="roll__label" id="roll-melody">Melody, what the model reads</p>
@@ -41,12 +43,12 @@ export function MachineLearning() {
             <p className="project__lede">Give it a photo of a dog and it names one of 120 breeds. It is TinyViT, a compact vision transformer pretrained on ImageNet, fine-tuned end to end on Stanford Dogs and <mark className="hl">small enough to run in your browser</mark>.</p>
             <p className="project__note">It runs in your browser and nothing is uploaded. The first photo downloads the model, about 43 MB.</p>
             <dl className="facts">
-              <div><dt>Breeds in Stanford Dogs</dt><dd>120</dd></div>
-              <div><dt>Training photos, 90 per breed</dt><dd>10,800</dd></div>
-              <div><dt>Test accuracy, 8,580 official photos</dt><dd>87.2%</dd></div>
-              <div><dt>Right breed among its five guesses</dt><dd>99.0%</dd></div>
+              <div><dt><Dog className="icon" aria-hidden="true" />Breeds in Stanford Dogs</dt><dd>120</dd></div>
+              <div><dt><Images className="icon" aria-hidden="true" />Training photos, 90 per breed</dt><dd>10,800</dd></div>
+              <div><dt><Target className="icon" aria-hidden="true" />Test accuracy, 8,580 official photos</dt><dd>87.2%</dd></div>
+              <div><dt><ListOrdered className="icon" aria-hidden="true" />Right breed among its five guesses</dt><dd>99.0%</dd></div>
             </dl>
-            <a className="repo-link" target="_blank" rel="noopener noreferrer" href="https://github.com/FelipeMestre/MachineLearning/tree/main/computer-vision/cnn-stanford-dogs-transfer-learning">computer-vision/cnn-stanford-dogs-transfer-learning</a>
+            <a className="repo-link" target="_blank" rel="noopener noreferrer" href="https://github.com/FelipeMestre/MachineLearning/tree/main/computer-vision/cnn-stanford-dogs-transfer-learning"><BrandIcon name="github" />computer-vision/cnn-stanford-dogs-transfer-learning</a>
           </div>
           <div className="tryit" id="dogs-demo" data-ground="ink" data-state="idle" data-reveal>
             <div className="tryit__body">
@@ -56,7 +58,7 @@ export function MachineLearning() {
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img id="dogs-preview" alt="" width="448" height="448" hidden />
               <span className="drop__idle">
-                <svg viewBox="0 0 24 24" width="28" height="28" aria-hidden="true"><path d="M12 16V4m0 0L7 9m5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round"/></svg>
+                <ImageUp className="icon drop__icon" aria-hidden="true" />
                 <b>Choose a dog photo</b>
                 <small>or drop one here</small>
               </span>

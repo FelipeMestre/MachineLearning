@@ -118,6 +118,15 @@ p .text-link { display: inline; min-block-size: 0; }
 .arch.is-static .arch__stage { display: none; }           /* no WebGL: the caption carries the design on its own */
 
 /* ---------- sections on paper ---------- */
+/* icons: Lucide line icons at text size; labels and headings put theirs first, in an accent colour */
+.icon { inline-size: 1em; block-size: 1em; flex: none; stroke-width: 1.75; }
+:is(dt, h3, h4):has(> .icon) { display: flex; align-items: center; gap: 0.5em; }
+dt > .icon { color: var(--brand-quiet); }
+:is(h3, h4) > .icon { inline-size: 0.8em; block-size: 0.8em; color: var(--brand); }
+.repo-link, .contact__links a { gap: 0.5em; }
+.contact__links a { display: inline-flex; align-items: center; }
+.drop__icon { inline-size: 1.75rem; block-size: 1.75rem; }
+
 .section { padding-block: clamp(4.5rem, 10vw, 9rem); background: var(--bg); color: var(--text); }
 /* no hard seam between grounds: each section starts in the colour of the one above and settles into its own */
 [data-ground="ink"] + .section { --fade-from: var(--color-ink-900); }

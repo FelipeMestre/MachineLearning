@@ -1,3 +1,4 @@
+import { ArrowDown } from "lucide-react";
 import { buttonVariants } from "@/components/ui/button";
 
 export function Hero() {
@@ -21,7 +22,7 @@ export function Hero() {
           <p className="hero__sub">Every organization is a puzzle, and IT is the piece that lets the rest work at their best. </p>
           <p>I design and build that piece, so teams move faster, decisions rest on real data and customers get a better experience.</p>
           <div className="hero__actions">
-            <a className={buttonVariants()} href="#contact">Get in touch</a>
+            <a className={buttonVariants()} href="#contact">Get in touch<ArrowDown className="icon" aria-hidden="true" /></a>
           </div>
         </div>
       </div>
