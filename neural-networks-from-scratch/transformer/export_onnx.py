@@ -65,7 +65,8 @@ def main():
 
     keras_logits = model([mel, dec_in], training=False).numpy()
     session = ort.InferenceSession(str(out / 'model.onnx'))
-    feeds = dict(zip([i.name for i in session.get_inputs()], [mel, dec_in]))
+    # the ONNX inputs keep the Keras names but not their order
+    feeds = {i.name: mel if 'melody' in i.name else dec_in for i in session.get_inputs()}
     onnx_logits = session.run(None, feeds)[0]
 
     max_diff = float(np.abs(keras_logits - onnx_logits).max())
