@@ -19,7 +19,7 @@ export function MachineLearning() {
             </p>
             <dl className="facts">
               <div><dt><Music className="icon" aria-hidden="true" />Songs in POP909 dataset</dt><dd>909</dd></div>
-              <div><dt><Split className="icon" aria-hidden="true" />Train, validation, test (by song)</dt><dd>727 / 90 / 92</dd></div>
+              <div><dt><Split className="icon" aria-hidden="true" />Train, validation, test</dt><dd>727 / 90 / 92</dd></div>
               <div><dt><Scissors className="icon" aria-hidden="true" />Training segments</dt><dd>39,111</dd></div>
               <div><dt><Timer className="icon" aria-hidden="true" />Window, every 4 seconds</dt><dd>16 s</dd></div>
               <div><dt><Hash className="icon" aria-hidden="true" />Tokens per sequence</dt><dd>1,024</dd></div>

@@ -212,11 +212,6 @@ function motion(gsap, ScrollTrigger, Lenis) {
   // Key phrases: their rule draws itself the first time they are on screen.
   $$('.hl').forEach(el => ScrollTrigger.create({ trigger: el, start: 'top 85%', once: true, onEnter: () => el.classList.add('is-in') }));
 
-  // Page: a thin line under the header fills with the scroll, so the reader knows how far along they are.
-  const progress = document.createElement('i');
-  progress.className = 'progress'; progress.setAttribute('aria-hidden', 'true');
-  $('#site-header').append(progress);
-  gsap.fromTo(progress, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } });
 
   // Lists of facts (About, Projects): the rows land one after another instead of the whole list fading at once.
   $$('.spec').filter(dl => !dl.closest('.xp__entry')).forEach(dl => {
