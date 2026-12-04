@@ -1,0 +1,29 @@
+{
+ "STEPS_PER_BEAT": 4,
+ "MAX_BAR_BEATS": 8,
+ "MAX_POSITION": 32,
+ "MAX_DURATION": 32,
+ "VELOCITY_BINS": 8,
+ "BAR_OFFSET": 1,
+ "POSITION_OFFSET": 9,
+ "PITCH_OFFSET": 41,
+ "DURATION_OFFSET": 169,
+ "VELOCITY_OFFSET": 201,
+ "CHORD_OFFSET": 209,
+ "NO_CHORD": 305,
+ "START_OF_SENTENCE": 306,
+ "END_OF_SENTENCE": 307,
+ "VOCABULARY_SIZE": 308,
+ "WINDOWS_LENGTH": 512,
+ "SEGMENT_BARS": 4,
+ "QUALITIES": [
+  "maj",
+  "min",
+  "dim",
+  "aug",
+  "sus",
+  "7",
+  "maj7",
+  "min7"
+ ]
+}

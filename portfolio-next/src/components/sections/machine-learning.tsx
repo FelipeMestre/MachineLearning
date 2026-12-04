@@ -1,6 +1,6 @@
 import { Dog, Hash, ImageUp, Images, ListOrdered, Music, Scissors, Split, Target, Timer, Type } from "lucide-react";
+import { AccompanimentGame } from "@/components/accompaniment-game";
 import { BrandIcon } from "@/components/brand-icon";
-import { PianoRoll } from "@/components/piano-roll";
 
 export function MachineLearning() {
   return (
@@ -15,26 +15,19 @@ export function MachineLearning() {
           <div data-reveal>
             <h3>A Transformer, built layer by layer</h3>
             <p className="project__lede">As music is one of my passions, i decided to combine it with machine learning and build a game that let’s you write a melody and receive
-              the chords to serve as backing track for that melody. It is a transformer model made with Keras
+              the chords to serve as backing track for that melody.
             </p>
             <dl className="facts">
               <div><dt><Music className="icon" aria-hidden="true" />Songs in POP909 dataset</dt><dd>909</dd></div>
               <div><dt><Split className="icon" aria-hidden="true" />Train, validation, test</dt><dd>727 / 90 / 92</dd></div>
-              <div><dt><Scissors className="icon" aria-hidden="true" />Training segments</dt><dd>39,111</dd></div>
-              <div><dt><Timer className="icon" aria-hidden="true" />Window, every 4 seconds</dt><dd>16 s</dd></div>
-              <div><dt><Hash className="icon" aria-hidden="true" />Tokens per sequence</dt><dd>1,024</dd></div>
-              <div><dt><Type className="icon" aria-hidden="true" />Token vocabulary</dt><dd>391</dd></div>
+              <div><dt><Scissors className="icon" aria-hidden="true" />Training segments/epoch</dt><dd>~90,000</dd></div>
+              <div><dt><Timer className="icon" aria-hidden="true" />Window, every 2 bars</dt><dd>4 bars</dd></div>
+              <div><dt><Hash className="icon" aria-hidden="true" />Tokens per sequence</dt><dd>512</dd></div>
+              <div><dt><Type className="icon" aria-hidden="true" />Token vocabulary</dt><dd>308</dd></div>
             </dl>
-            <a className="repo-link" target="_blank" rel="noopener noreferrer" href="https://github.com/FelipeMestre/MachineLearning/tree/main/neural-networks-from-scratch/transformer"><BrandIcon name="github" />neural-networks-from-scratch/transformer</a>
           </div>
-          <figure className="roll" data-reveal>
-            <p className="roll__label" id="roll-melody">Melody, what the model reads</p>
-            <PianoRoll track="melody" describedBy="roll-melody" />
-            <p className="roll__label" id="roll-piano">Piano, what it has to write</p>
-            <PianoRoll track="piano" describedBy="roll-piano" />
-            <div className="roll__axis" aria-hidden="true"><span>0 s</span><span>4</span><span>8</span><span>12</span><span>16 s</span></div>
-            <figcaption>One training example: sixteen seconds of POP909 song 001, from 0:36. 39 melody notes go in and 77 piano notes come out, each placed on the 10 ms grid the tokenizer uses. Higher on the page is higher in pitch.</figcaption>
-          </figure>
+          <AccompanimentGame />
+          <a className="repo-link" target="_blank" rel="noopener noreferrer" href="https://github.com/FelipeMestre/MachineLearning/tree/main/neural-networks-from-scratch/transformer"><BrandIcon name="github" />neural-networks-from-scratch/transformer</a>
         </article>
 
         <article className="feature feature--panel">
