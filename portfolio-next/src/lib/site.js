@@ -181,7 +181,7 @@ function motion(gsap, ScrollTrigger, Lenis) {
     ScrollTrigger.create({ trigger: el, start: 'top 88%', once: true, onEnter: () => rise(el) });
   });
   // These get an entrance of their own further down, so they leave the generic fade.
-  const own = $$('.spec[data-reveal], .flow__step[data-reveal], .arch[data-reveal], .roll[data-reveal]');
+  const own = $$('.spec[data-reveal], .flow__step[data-reveal], .arch[data-reveal]');
   own.forEach(el => el.removeAttribute('data-reveal'));
 
   ScrollTrigger.batch($$('[data-reveal]').filter(el => !hero.contains(el)), { start: 'top 90%', once: true, onEnter: batch => fade(batch) });
@@ -248,9 +248,6 @@ function motion(gsap, ScrollTrigger, Lenis) {
     dd.textContent = at(0);
     gsap.to(state, { t: 1, duration: 1.2, ease: 'power2.out', onUpdate: () => { dd.textContent = at(state.t); },
       onComplete: () => { dd.textContent = text; }, scrollTrigger: { trigger: dd, start: 'top 90%', once: true } });
-  });
-  $$('.roll__label, .roll__axis, .roll figcaption').forEach(el => {
-    gsap.from(el, { opacity: 0, duration: 0.4, ease: 'power1.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
   });
   // Machine learning: the classifier panel rises into place.
   const panel = $('.feature--panel');
