@@ -17,7 +17,7 @@ export function Experience() {
             <div className="xp__years"><span>2021</span><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span></div>
           </div>
           <div className="project__body" data-reveal>
-            <p className="project__note"><a className="text-link" href="https://honeyjar.ai">HoneyJar</a> is a San Francisco startup building an AI platform for communications and PR teams. It brings messaging, media research, media list building, pitching and coverage tracking into one shared workspace, with AI agents that draft and organize the work alongside the team. The company launched in late 2025.</p>
+            <p className="project__note"><a className="text-link" target="_blank" rel="noopener noreferrer" href="https://honeyjar.ai">HoneyJar</a> is a San Francisco startup building an AI platform for communications and PR teams. It brings messaging, media research, media list building, pitching and coverage tracking into one shared workspace, with AI agents that draft and organize the work alongside the team. The company launched in late 2025.</p>
             <p className="project__lede">As an AI full-stack software engineer, I built <mark className="hl">end-to-end SaaS features powered by generative AI</mark>: onboarding, reporting and conversational AI experiences. </p>
             <p className="project__lede">
               I worked closely with the founders and a diverse international team of developers to{' '}
@@ -44,7 +44,7 @@ export function Experience() {
             <div className="xp__years"><span>2021</span><span>2022</span><span>2023</span><span>2024</span><span>2025</span><span>2026</span></div>
           </div>
           <div className="project__body" data-reveal>
-            <p className="project__note"><a className="text-link" href="https://inzol.com">Inzol Consulting</a> is a Montevideo firm, founded in 2009, that helps industrial companies run better. It pairs process engineering with technology to improve manufacturing, maintenance and logistics, from analysing the process to building the software that connects it all.</p>
+            <p className="project__note"><a className="text-link" target="_blank" rel="noopener noreferrer" href="https://inzol.com">Inzol Consulting</a> is a Montevideo firm, founded in 2009, that helps industrial companies run better. It pairs process engineering with technology to improve manufacturing, maintenance and logistics, from analysing the process to building the software that connects it all.</p>
             <p className="project__lede">Full-stack software engineer and tech lead. <mark className="hl">I led the design and development of full-stack web applications for industrial clients</mark>, digitalizing their business processes and improving operational efficiency.</p>
             <div className="project__aside">
               <h4 className="project__item">Fischer ERP</h4>

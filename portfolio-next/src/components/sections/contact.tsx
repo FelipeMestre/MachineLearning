@@ -13,8 +13,8 @@ export function Contact() {
           <CopyEmailButton email="felipej.mestre@gmail.com" />
         </div>
         <ul className="contact__links" role="list" data-reveal>
-          <li><a className="text-link" href="https://github.com/FelipeMestre">GitHub</a></li>
-          <li><a className="text-link" href="https://www.linkedin.com/in/felipe-mestre-55224816a/">LinkedIn</a></li>
+          <li><a className="text-link" target="_blank" rel="noopener noreferrer" href="https://github.com/FelipeMestre">GitHub</a></li>
+          <li><a className="text-link" target="_blank" rel="noopener noreferrer" href="https://www.linkedin.com/in/felipe-mestre-55224816a/">LinkedIn</a></li>
         </ul>
       </div>
     </section>

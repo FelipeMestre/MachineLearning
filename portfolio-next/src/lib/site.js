@@ -18,10 +18,6 @@ function nav() {
   document.addEventListener('keydown', e => {
     if (e.key === 'Escape' && toggle.getAttribute('aria-expanded') === 'true') { setOpen(false); toggle.focus(); }
   });
-  const solid = () => header.classList.toggle('is-solid', window.scrollY > 16);
-  addEventListener('scroll', solid, { passive: true });
-  solid();
-
   document.addEventListener('click', e => {                // in-page links: scroll, then move focus with it
     const a = e.target.closest('a[href^="#"]');
     const target = a && document.getElementById(a.getAttribute('href').slice(1));

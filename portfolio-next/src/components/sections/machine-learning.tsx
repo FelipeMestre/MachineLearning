@@ -6,7 +6,7 @@ export function MachineLearning() {
       <div className="wrap">
         <header className="section-head">
           <h2 className="display" id="ml-title" data-split>Machine learning</h2>
-          <p data-reveal>One of my hobbies is building machine learning projects, and they all live in <a className="text-link" href="https://github.com/FelipeMestre/MachineLearning">this repository</a>. It widens my toolkit as an engineer and gives me different angles when I solve problems. It started in college when studying statistics and ML models</p>
+          <p data-reveal>One of my hobbies is building machine learning projects, and they all live in <a className="text-link" target="_blank" rel="noopener noreferrer" href="https://github.com/FelipeMestre/MachineLearning">this repository</a>. It widens my toolkit as an engineer and gives me different angles when I solve problems. It started in college when studying statistics and ML models</p>
         </header>
 
         <article className="feature feature--score">
@@ -23,7 +23,7 @@ export function MachineLearning() {
               <div><dt>Tokens per sequence</dt><dd>1,024</dd></div>
               <div><dt>Token vocabulary</dt><dd>391</dd></div>
             </dl>
-            <a className="repo-link" href="https://github.com/FelipeMestre/MachineLearning/tree/main/neural-networks-from-scratch/transformer">neural-networks-from-scratch/transformer</a>
+            <a className="repo-link" target="_blank" rel="noopener noreferrer" href="https://github.com/FelipeMestre/MachineLearning/tree/main/neural-networks-from-scratch/transformer">neural-networks-from-scratch/transformer</a>
           </div>
           <figure className="roll" data-reveal>
             <p className="roll__label" id="roll-melody">Melody, what the model reads</p>
@@ -46,7 +46,7 @@ export function MachineLearning() {
               <div><dt>Test accuracy, 8,580 official photos</dt><dd>87.2%</dd></div>
               <div><dt>Right breed among its five guesses</dt><dd>99.0%</dd></div>
             </dl>
-            <a className="repo-link" href="https://github.com/FelipeMestre/MachineLearning/tree/main/computer-vision/cnn-stanford-dogs-transfer-learning">computer-vision/cnn-stanford-dogs-transfer-learning</a>
+            <a className="repo-link" target="_blank" rel="noopener noreferrer" href="https://github.com/FelipeMestre/MachineLearning/tree/main/computer-vision/cnn-stanford-dogs-transfer-learning">computer-vision/cnn-stanford-dogs-transfer-learning</a>
           </div>
           <div className="tryit" id="dogs-demo" data-ground="ink" data-state="idle" data-reveal>
             <div className="tryit__body">

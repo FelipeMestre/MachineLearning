@@ -22,10 +22,6 @@ p .text-link { display: inline; min-block-size: 0; }
   padding-left: max(var(--gutter), env(safe-area-inset-left)); padding-right: max(var(--gutter), env(safe-area-inset-right));
   background: var(--bg); color: var(--text); border-block-end: 1px solid var(--line);
 }
-.js .site-header:not(.is-solid) { background: transparent; border-color: transparent; }
-@media (prefers-reduced-motion: no-preference) {
-  .site-header { transition-property: background-color, border-color; transition-duration: 200ms; transition-timing-function: ease-out; }
-}
 .brand { display: inline-flex; align-items: center; min-block-size: 2.75rem; font-stretch: 62%; font-weight: 800; font-size: 1.5rem; letter-spacing: 0.01em; text-transform: uppercase; text-decoration: none; }
 .site-nav ul { display: flex; flex-wrap: wrap; align-items: center; gap: 0 0.5rem; }
 .site-nav a { display: inline-flex; align-items: center; min-block-size: 2.75rem; padding-inline: 0.75rem; font-size: 0.9375rem; font-weight: 500; text-decoration: none; }
@@ -39,7 +35,6 @@ p .text-link { display: inline; min-block-size: 0; }
   .js .nav-toggle { display: inline-flex; align-items: center; }
   .js .site-nav { display: none; flex-basis: 100%; padding-block: 0.5rem 1rem; }
   .js .site-nav[data-open] { display: block; }
-  .js .site-header:has(.site-nav[data-open]) { background: var(--bg); border-color: var(--line); }
   .site-nav ul { flex-direction: column; align-items: stretch; }
   .site-nav a { padding-inline: 0; min-block-size: 3rem; }
   .site-nav__contact { margin: 0.5rem 0 0; padding-inline: 1rem !important; justify-content: center; }
@@ -124,6 +119,11 @@ p .text-link { display: inline; min-block-size: 0; }
 
 /* ---------- sections on paper ---------- */
 .section { padding-block: clamp(4.5rem, 10vw, 9rem); background: var(--bg); color: var(--text); }
+/* no hard seam between grounds: each section starts in the colour of the one above and settles into its own */
+[data-ground="ink"] + .section { --fade-from: var(--color-ink-900); }
+[data-ground="paper"] + .section { --fade-from: var(--color-ink-850); }
+[data-ground="paper-raised"] + .section { --fade-from: var(--color-ink-800); }
+.section + .section { background: linear-gradient(to bottom in oklab, var(--fade-from), var(--bg) clamp(8rem, 18vw, 16rem)); }
 .section-head { display: grid; gap: 1.5rem 4rem; margin-block-end: clamp(2.5rem, 6vw, 4.5rem); }
 .section-head h2 { font-size: clamp(3rem, 9.5vw, 8rem); }
 .section-head p { max-inline-size: 30rem; font-size: 1.25rem; line-height: 1.45; text-wrap: pretty; }

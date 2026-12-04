@@ -24,10 +24,10 @@ export function Projects() {
               what it has not seen yet.
             </p>
             <div className="project__links">
-              <a className={buttonVariants()} href="https://football-data-agent.vercel.app/">Open the live app</a>
-              <a className="repo-link" href="https://github.com/FelipeMestre/FIFA-World-Cup-Ai-Agent">github.com/FelipeMestre/FIFA-World-Cup-Ai-Agent</a>
+              <a className={buttonVariants()} target="_blank" rel="noopener noreferrer" href="https://football-data-agent.vercel.app/">Open the live app</a>
+              <a className="repo-link" target="_blank" rel="noopener noreferrer" href="https://github.com/FelipeMestre/FIFA-World-Cup-Ai-Agent">github.com/FelipeMestre/FIFA-World-Cup-Ai-Agent</a>
             </div>
-            <p className="project__login">Sign in with <code>qa-local@example.com</code> and the password <code>password</code>. Yes, I am publishing a login on the open internet, and yes, the password is “password”. It is a demo account with nothing to steal but my model budget, so please ask it about football.</p>
+            <p className="project__login">Sign in with <code>qa-local@example.com</code> and the password <code>password</code>. Yes, I am publishing a login on the open internet, and yes, the password is “password”. It is a demo account with nothing to steal but a few bucks in tokens, so please ask it about football.</p>
           </div>
           <dl className="spec" data-reveal>
             <div><dt>Frontend</dt><dd>Next.js 16, with route handlers as a backend for the frontend</dd></div>
@@ -55,7 +55,7 @@ export function Projects() {
               state to disk and, <mark className="hl">after a crash, resumes from the last checkpoint</mark>. A transfer reserves the funds on the source account
               and emits the credit as its own event, so a request cut halfway never leaves money debited and not credited.
             </p>
-            <a className="repo-link" href="https://github.com/FelipeMestre/Banking-System">github.com/FelipeMestre/Banking-System</a>
+            <a className="repo-link" target="_blank" rel="noopener noreferrer" href="https://github.com/FelipeMestre/Banking-System">github.com/FelipeMestre/Banking-System</a>
           </div>
           <dl className="spec" data-reveal>
             <div><dt>Streaming</dt><dd>Kafka in KRaft mode, with 9 consumers</dd></div>
