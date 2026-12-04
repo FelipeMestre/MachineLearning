@@ -254,11 +254,6 @@ function motion(gsap, ScrollTrigger, Lenis) {
     gsap.to(state, { t: 1, duration: 1.2, ease: 'power2.out', onUpdate: () => { dd.textContent = at(state.t); },
       onComplete: () => { dd.textContent = text; }, scrollTrigger: { trigger: dd, start: 'top 90%', once: true } });
   });
-  // Machine learning: the score writes itself from left to right as it comes up the screen.
-  $$('.roll__plot').forEach(plot => {
-    gsap.fromTo(plot, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', ease: 'none',
-      scrollTrigger: { trigger: plot, start: 'top 92%', end: 'top 45%', scrub: 0.5 } });
-  });
   $$('.roll__label, .roll__axis, .roll figcaption').forEach(el => {
     gsap.from(el, { opacity: 0, duration: 0.4, ease: 'power1.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
   });
