@@ -451,8 +451,6 @@ html:not(.js) .tryit { display: none; }
 .contact__actions, .contact__links { justify-content: center; }
 
 
-/* reading progress: a line on the header's bottom edge, drawn by the motion layer */
-.progress { position: absolute; inset-inline: 0; inset-block-end: -1px; block-size: 2px; background: var(--text); transform-origin: left; pointer-events: none; }
 /* the steps start off to the side before they slide in: the section clips them so the page never scrolls sideways */
 .ai { overflow-x: clip; }
 
@@ -465,7 +463,6 @@ html:not(.js) .tryit { display: none; }
   .motion .hl { background-size: 0% 2px; transition: background-size 700ms var(--ease-swift) 150ms; }
   .motion .hl.is-in { background-size: 100% 2px; }
 }
-.progress { background: var(--brand); }
 .eyebrow, .about__sub, .xp__entry .project__when { color: var(--brand-quiet); }
 .facts dd { color: var(--brand); }
 .xp__seg { background: var(--brand); }

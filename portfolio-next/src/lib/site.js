@@ -212,11 +212,6 @@ function motion(gsap, ScrollTrigger, Lenis) {
   // Key phrases: their rule draws itself the first time they are on screen.
   $$('.hl').forEach(el => ScrollTrigger.create({ trigger: el, start: 'top 85%', once: true, onEnter: () => el.classList.add('is-in') }));
 
-  // Page: a thin line under the header fills with the scroll, so the reader knows how far along they are.
-  const progress = document.createElement('i');
-  progress.className = 'progress'; progress.setAttribute('aria-hidden', 'true');
-  $('#site-header').append(progress);
-  gsap.fromTo(progress, { scaleX: 0 }, { scaleX: 1, ease: 'none', scrollTrigger: { start: 0, end: 'max', scrub: 0.3 } });
 
   // Lists of facts (About, Projects): the rows land one after another instead of the whole list fading at once.
   $$('.spec').filter(dl => !dl.closest('.xp__entry')).forEach(dl => {
@@ -253,11 +248,6 @@ function motion(gsap, ScrollTrigger, Lenis) {
     dd.textContent = at(0);
     gsap.to(state, { t: 1, duration: 1.2, ease: 'power2.out', onUpdate: () => { dd.textContent = at(state.t); },
       onComplete: () => { dd.textContent = text; }, scrollTrigger: { trigger: dd, start: 'top 90%', once: true } });
-  });
-  // Machine learning: the score writes itself from left to right as it comes up the screen.
-  $$('.roll__plot').forEach(plot => {
-    gsap.fromTo(plot, { clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0% 0 0)', ease: 'none',
-      scrollTrigger: { trigger: plot, start: 'top 92%', end: 'top 45%', scrub: 0.5 } });
   });
   $$('.roll__label, .roll__axis, .roll figcaption').forEach(el => {
     gsap.from(el, { opacity: 0, duration: 0.4, ease: 'power1.out', scrollTrigger: { trigger: el, start: 'top 92%', once: true } });
