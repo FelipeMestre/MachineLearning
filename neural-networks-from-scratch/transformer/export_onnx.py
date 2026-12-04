@@ -40,6 +40,7 @@ def main():
     parser.add_argument('--num_heads', type=int, default=4)
     parser.add_argument('--dff', type=int, default=1024)
     parser.add_argument('--num_layers', type=int, default=2)
+    parser.add_argument('--no_chords', action='store_true', help='the model was trained without chord tokens')
     args = parser.parse_args()
     out = Path(args.out_dir)
     out.mkdir(parents=True, exist_ok=True)
@@ -58,7 +59,7 @@ def main():
     # The busiest segment of the song, cut to its real length (no padding), like the browser will send it
     melody, piano, bridge = dataset.load_song(args.song)
     song = tk.prepare_song(melody, piano, *dataset.load_beats(args.song), dataset.load_chords(args.song), bridge)
-    mel, dec_in, _ = tk.prepared_to_examples(song)
+    mel, dec_in, _ = tk.prepared_to_examples(song, use_chords=not args.no_chords)
     k = int(np.argmax((dec_in != tk.PADDING_TOKEN).sum(1)))
     mel = mel[k:k + 1, :int((mel[k] != tk.PADDING_TOKEN).sum())]
     dec_in = dec_in[k:k + 1, :int((dec_in[k] != tk.PADDING_TOKEN).sum())]

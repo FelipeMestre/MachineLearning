@@ -184,10 +184,11 @@ def song_windows(n_bars, rng=None):
             for b in range(int(rng.integers(0, HOP_BARS)), n_bars, HOP_BARS)]
 
 
-def prepared_to_examples(song, source='melody', semitones=0, rng=None):
+def prepared_to_examples(song, source='melody', semitones=0, rng=None, use_chords=True):
     """(encoder input, decoder input, decoder target) of every segment where source and piano play.
 
     source is the encoder track ('melody' or 'bridge'); every pitch and chord root moves by semitones.
+    use_chords=False leaves the chord tokens out, for a model that only hears the melody.
     Each array has shape [n_segments, WINDOWS_LENGTH].
     """
     shift = np.array([0, semitones, 0, 0])
@@ -200,7 +201,7 @@ def prepared_to_examples(song, source='melody', semitones=0, rng=None):
                 and ((piano[:, 0] >= lo) & (piano[:, 0] < hi)).any()):
             continue
         piano_tokens = bar_tokens(piano, starts, first_bar, n_bars)[:WINDOWS_LENGTH - 1]
-        lead_tokens = bar_tokens(lead, starts, first_bar, n_bars, song['chords'], semitones)
+        lead_tokens = bar_tokens(lead, starts, first_bar, n_bars, song['chords'] if use_chords else None, semitones)
         mel.append(_pad(lead_tokens[:WINDOWS_LENGTH]))
         dec_in.append(_pad([START_OF_SENTENCE] + piano_tokens))
         dec_out.append(_pad(piano_tokens + [END_OF_SENTENCE]))

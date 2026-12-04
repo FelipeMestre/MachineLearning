@@ -173,6 +173,10 @@ def test_prepared_songs_give_bridge_examples_and_random_windows():
     assert tk.chord_token(7, tk.QUALITIES.index('7'), -2) in mel[0]
     assert (dec_out == tk.prepared_to_examples(song, 'piano', semitones=-2)[2]).all()
 
+    no_chords = tk.prepared_to_examples(song, use_chords=False)
+    assert not ((no_chords[0] >= tk.CHORD_OFFSET) & (no_chords[0] <= tk.NO_CHORD)).any()
+    assert (no_chords[2] == fixed[2]).all()  # same targets, only the encoder input changes
+
     for _ in range(20):
         windows = tk.song_windows(12, rng)
         assert windows[0][0] < tk.HOP_BARS

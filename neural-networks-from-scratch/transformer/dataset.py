@@ -112,13 +112,14 @@ def prepare_songs(midi_paths):
     return songs
 
 
-def build_dataset(songs, batch_size, train=False, max_semitones=0, use_bridge=False, seed=123):
+def build_dataset(songs, batch_size, train=False, max_semitones=0, use_bridge=False, use_chords=True, seed=123):
     """Batches of ((encoder input, decoder input), decoder target) from prepare_songs output.
 
     train=False gives fixed windows, melody only and no transposition, cached, so the
     metric is comparable between runs. train=True draws new examples every epoch: one
     random key shift in [-max_semitones, max_semitones] per song, random windows and,
     with use_bridge, a second copy of each song with the BRIDGE track as the encoder input.
+    use_chords=False drops the chord tokens from the encoder input.
     """
     rng = np.random.default_rng(seed)
     sources = ['melody', 'bridge'] if train and use_bridge else ['melody']
@@ -128,7 +129,7 @@ def build_dataset(songs, batch_size, train=False, max_semitones=0, use_bridge=Fa
             semitones = int(rng.integers(-max_semitones, max_semitones + 1)) if train else 0
             for source in sources:
                 mel, dec_in, dec_out = tk.prepared_to_examples(songs[i], source, semitones,
-                                                               rng if train else None)
+                                                               rng if train else None, use_chords)
                 yield from zip(mel, dec_in, dec_out)
 
     spec = tf.TensorSpec([tk.WINDOWS_LENGTH], tf.float32)
