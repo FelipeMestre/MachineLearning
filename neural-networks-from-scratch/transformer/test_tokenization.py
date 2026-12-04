@@ -129,6 +129,57 @@ def test_long_segments_are_truncated_and_empty_songs_give_no_examples():
     assert all(a.shape == (0, tk.WINDOWS_LENGTH) for a in empty)
 
 
+def test_chord_labels_map_to_root_and_quality():
+    assert tk.parse_chord('N') == (-1, 0)
+    assert tk.parse_chord('C:maj') == (0, tk.QUALITIES.index('maj'))
+    assert tk.parse_chord('C#:min7/b3') == (1, tk.QUALITIES.index('min7'))
+    assert tk.parse_chord('Bb:sus4(b7)') == (10, tk.QUALITIES.index('7'))
+    assert tk.parse_chord('Cb:hdim7') == (11, tk.QUALITIES.index('dim'))
+    assert tk.chord_token(*tk.parse_chord('N'), semitones=3) == tk.NO_CHORD < tk.START_OF_SENTENCE
+
+
+def test_every_bar_states_its_chord_and_changes_go_before_their_notes():
+    beat_times, downbeats = _song(4)
+    seconds = lambda step: 0.3 + step * STEP
+    chords = [(0.0, seconds(4), 'N'), (seconds(4), seconds(40), 'A:min'), (seconds(40), 99, 'A:min'),
+              (seconds(40) + 0.01, 99, 'F:maj')]  # repeated label merged, two changes in one step keep the last
+    q_chords = tk.quantize_chords(chords, beat_times)
+    assert q_chords.tolist() == [[0, -1, 0], [4, 9, 1], [40, 5, 0]]
+
+    tokens = tk.bar_tokens(tk.quantize([_note(4, 69), _note(40, 65)], beat_times),
+                           tk.bar_starts(downbeats, 16, 40), 0, 3, q_chords, semitones=2)
+    a_min, f_maj = tk.chord_token(9, 1, 2), tk.chord_token(5, 0, 2)
+    bar2 = tokens.index(tk.bar_token(4), 1)
+    assert tokens[:4] == [tk.bar_token(4), tk.POSITION_OFFSET, tk.NO_CHORD, tk.POSITION_OFFSET + 4]
+    assert tokens[4] == a_min and tokens[6] == tk.PITCH_OFFSET + 69  # chord, velocity, pitch
+    assert tokens[bar2 + 1:bar2 + 3] == [tk.POSITION_OFFSET, a_min]  # still sounding in bar 2
+    assert tokens[-5:-3] == [tk.POSITION_OFFSET + 8, f_maj]
+    assert [n.pitch for n in tk.tokens_to_notes(tokens, SECONDS_PER_BEAT)] == [69, 65]
+
+
+def test_prepared_songs_give_bridge_examples_and_random_windows():
+    rng = np.random.default_rng(5)
+    beat_times, downbeats = _song(12)
+    melody, bridge = _random_track(rng, 40, 60, 16 * 12), _random_track(rng, 40, 72, 16 * 12)
+    piano = _random_track(rng, 250, 30, 16 * 12)
+    song = tk.prepare_song(melody, piano, beat_times, downbeats, [(0.0, 99.0, 'G:7')], bridge)
+
+    fixed = tk.prepared_to_examples(song)
+    assert all((a == b).all() for a, b in zip(fixed, tk.song_to_examples(melody, piano, beat_times, downbeats,
+                                                                       chords=[(0.0, 99.0, 'G:7')])))
+    mel, _, dec_out = tk.prepared_to_examples(song, 'bridge', semitones=-2)
+    pitches = sorted(n.pitch for n in tk.tokens_to_notes(mel[0], SECONDS_PER_BEAT))
+    assert pitches == sorted(p - 2 for _, p, _, _ in _expected(bridge, 0))
+    assert tk.chord_token(7, tk.QUALITIES.index('7'), -2) in mel[0]
+    assert (dec_out == tk.prepared_to_examples(song, 'piano', semitones=-2)[2]).all()
+
+    for _ in range(20):
+        windows = tk.song_windows(12, rng)
+        assert windows[0][0] < tk.HOP_BARS
+        assert all(tk.MIN_SEGMENT_BARS <= n <= tk.SEGMENT_BARS for _, n in windows)
+    assert tk.song_windows(12) == [(b, tk.SEGMENT_BARS) for b in range(0, 12, tk.HOP_BARS)]
+
+
 if __name__ == "__main__":
     for name, check in list(globals().items()):
         if name.startswith("test_"):

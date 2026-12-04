@@ -49,29 +49,38 @@ def split_paths(root_dir, seed=123, train_ratio=0.8, val_ratio=0.1):
     return train_paths, val_paths, test_paths
 
 
+def _song_dir(midi_path):
+    song_dir = Path(midi_path).parent
+    # alternate arrangements in versions/ share the song's beat and chord annotations
+    return song_dir.parent if song_dir.name == 'versions' else song_dir
+
+
 def load_beats(midi_path):
     """(beat times in seconds, indices of the beats that start a bar) from the song's beat_midi.txt.
 
     Its columns are time, a 2-beat flag and a downbeat flag; bars follow the last one.
     """
-    song_dir = Path(midi_path).parent
-    if song_dir.name == 'versions':  # alternate arrangements share the song's beats
-        song_dir = song_dir.parent
-    beats = np.loadtxt(song_dir / 'beat_midi.txt', ndmin=2)
+    beats = np.loadtxt(_song_dir(midi_path) / 'beat_midi.txt', ndmin=2)
     return beats[:, 0], np.flatnonzero(beats[:, 2] == 1)
 
 
+def load_chords(midi_path):
+    """(start_sec, end_sec, label) rows of the song's chord_midi.txt."""
+    rows = (line.split('\t') for line in (_song_dir(midi_path) / 'chord_midi.txt').read_text().splitlines())
+    return [(float(start), float(end), label.strip()) for start, end, label in rows]
+
+
 def load_song(midi_path):
-    """MELODY and PIANO notes of a song (the BRIDGE sub-melody is not used).
+    """MELODY, PIANO and BRIDGE (secondary melody) notes of a song.
 
     Track names are matched case-insensitively: the versions/ files mix 'Piano' and 'PIANO'.
     """
     midi_file = pretty_midi.PrettyMIDI(str(midi_path))
-    notes = {'MELODY': [], 'PIANO': []}
+    notes = {'MELODY': [], 'PIANO': [], 'BRIDGE': []}
     for instrument in midi_file.instruments:
         if instrument.name.upper() in notes:
             notes[instrument.name.upper()].extend(instrument.notes)
-    return notes['MELODY'], notes['PIANO']
+    return notes['MELODY'], notes['PIANO'], notes['BRIDGE']
 
 
 def aligned_versions(song_paths, max_grid_error=0.05):
@@ -85,7 +94,7 @@ def aligned_versions(song_paths, max_grid_error=0.05):
     for song in song_paths:
         beat_times, _ = load_beats(song)
         for version in sorted((Path(song).parent / 'versions').glob('*.mid')):
-            melody, piano = load_song(version)
+            melody, piano, _ = load_song(version)
             if not melody or not piano:
                 continue
             steps = tk.to_steps([n.start for n in melody + piano], beat_times)
@@ -94,46 +103,40 @@ def aligned_versions(song_paths, max_grid_error=0.05):
     return kept
 
 
-def _parse_to_examples(path, semitones):
-    def _py(path_bytes, t):
-        midi_path = path_bytes.numpy().decode('utf-8')
-        return tk.song_to_examples(*load_song(midi_path), *load_beats(midi_path), int(t.numpy()))
-
-    tensors = tf.py_function(_py, [path, semitones], [tf.float32] * 3)
-    for tensor in tensors:
-        tensor.set_shape([None, tk.WINDOWS_LENGTH])
-    return tuple(tensors)  # a list would be stacked into one tensor by from_tensor_slices
+def prepare_songs(midi_paths):
+    """Parse and quantize every song once (tokenization.prepare_song), so epochs only cut windows."""
+    songs = []
+    for path in midi_paths:
+        melody, piano, bridge = load_song(path)
+        songs.append(tk.prepare_song(melody, piano, *load_beats(path), load_chords(path), bridge))
+    return songs
 
 
-def build_dataset(midi_files, batch_size, shuffle=False, seed=123,
-                  use_key_transposition=False, max_semitones=None, cache=True):
-    """Batches of ((melody, decoder_input), decoder_target)."""
-    if use_key_transposition:
-        # max_semitones caps the shifts: the full piano range can mean ~40 copies per song
-        pairs = [(path, t) for path in midi_files
-                 for t in tk.all_transpositions(pretty_midi.PrettyMIDI(path))
-                 if max_semitones is None or abs(t) <= max_semitones]
+def build_dataset(songs, batch_size, train=False, max_semitones=0, use_bridge=False, seed=123):
+    """Batches of ((encoder input, decoder input), decoder target) from prepare_songs output.
+
+    train=False gives fixed windows, melody only and no transposition, cached, so the
+    metric is comparable between runs. train=True draws new examples every epoch: one
+    random key shift in [-max_semitones, max_semitones] per song, random windows and,
+    with use_bridge, a second copy of each song with the BRIDGE track as the encoder input.
+    """
+    rng = np.random.default_rng(seed)
+    sources = ['melody', 'bridge'] if train and use_bridge else ['melody']
+
+    def examples():
+        for i in (rng.permutation(len(songs)) if train else range(len(songs))):
+            semitones = int(rng.integers(-max_semitones, max_semitones + 1)) if train else 0
+            for source in sources:
+                mel, dec_in, dec_out = tk.prepared_to_examples(songs[i], source, semitones,
+                                                               rng if train else None)
+                yield from zip(mel, dec_in, dec_out)
+
+    spec = tf.TensorSpec([tk.WINDOWS_LENGTH], tf.float32)
+    ds = tf.data.Dataset.from_generator(examples, output_signature=(spec, spec, spec))
+    if train:
+        ds = ds.shuffle(SHUFFLE_BUFFER, seed=seed, reshuffle_each_iteration=True)
     else:
-        pairs = [(path, 0) for path in midi_files]
-
-    paths, semitones = zip(*pairs)
-    ds = tf.data.Dataset.from_tensor_slices((list(paths), list(semitones)))
-
-    ds = ds.interleave(
-        lambda p, t: tf.data.Dataset.from_tensor_slices(_parse_to_examples(p, t)),
-        cycle_length=tf.data.AUTOTUNE,
-        block_length=1,
-        num_parallel_calls=tf.data.AUTOTUNE,
-        deterministic=False
-    )
-
-    # Cache the parsed examples, then shuffle: caching after the shuffle would
-    # replay the same batches every epoch.
-    if cache:
         ds = ds.cache()
-    if shuffle:
-        ds = ds.shuffle(buffer_size=SHUFFLE_BUFFER, seed=seed, reshuffle_each_iteration=True)
-
     ds = ds.batch(batch_size, drop_remainder=True)
     ds = ds.map(lambda mel, dec_in, dec_out: ((mel, dec_in), dec_out),
                 num_parallel_calls=tf.data.AUTOTUNE).prefetch(tf.data.AUTOTUNE)
