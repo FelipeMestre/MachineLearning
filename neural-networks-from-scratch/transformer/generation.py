@@ -18,6 +18,24 @@ def greedy_decode(model, mel, max_len):
     return dec_tokens
 
 
+def sample_decode(model, mel, max_len, top_k=20, temperature=1.0):
+    """Like greedy_decode, but samples among the top_k tokens.
+
+    Greedy decoding keeps picking the most frequent token (a time shift), so it
+    tends to output only silence followed by END_OF_SENTENCE.
+    """
+    dec_tokens = tf.fill([1, 1], START_OF_SENTENCE)
+    for _ in range(max_len - 1):
+        logits = model([mel, dec_tokens], training=False)[:, -1, :] / temperature
+        top_logits, top_ids = tf.math.top_k(logits, k=top_k)
+        choice = tf.random.categorical(top_logits, 1)  # index into the top_k ids
+        next_token = tf.cast(tf.gather(top_ids, choice, batch_dims=1), tf.float32)
+        dec_tokens = tf.concat([dec_tokens, next_token], axis=1)
+        if int(next_token.numpy()[0, 0]) == int(END_OF_SENTENCE):
+            break
+    return dec_tokens
+
+
 def notes_to_pretty_midi(notes, program=0, name='PIANO'):
     pm = pretty_midi.PrettyMIDI()
     inst = pretty_midi.Instrument(program=program, name=name)

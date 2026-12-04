@@ -1,10 +1,10 @@
 """POP909 download, train/val/test split and tf.data input pipeline."""
-import importlib.util
 import random
 import urllib.request
 import zipfile
 from pathlib import Path
 
+import numpy as np
 import pretty_midi
 import tensorflow as tf
 
@@ -31,17 +31,6 @@ def download_pop909(datasets_dir):
     return extract_dir
 
 
-def load_processor(extract_dir):
-    """Instantiate the dataset's own event processor (data_process/processor.py)."""
-    processor_path = Path(extract_dir) / 'data_process' / 'processor.py'
-    spec = importlib.util.spec_from_file_location('processor', processor_path)
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    processor = module.MidiEventProcessor()
-    assert processor.max_vocab == tk.MAX_VOCABULARY, processor.max_vocab
-    return processor
-
-
 def split_paths(root_dir, seed=123, train_ratio=0.8, val_ratio=0.1):
     # Only the main file of each song (NNN/NNN.mid). Each song also has a versions/
     # folder with alternate arrangements; including them would put the same song
@@ -60,49 +49,95 @@ def split_paths(root_dir, seed=123, train_ratio=0.8, val_ratio=0.1):
     return train_paths, val_paths, test_paths
 
 
-def _parse_to_examples(processor, path, semitones):
-    def _py(path_bytes, t):
-        midi_file = pretty_midi.PrettyMIDI(path_bytes.numpy().decode('utf-8'))
-        notes = {'MELODY': [], 'PIANO': []}
-        for instrument in midi_file.instruments:
-            if instrument.name in notes:
-                notes[instrument.name].extend(instrument.notes)
-        return tk.song_to_examples(processor, notes['MELODY'], notes['PIANO'],
-                                   midi_file.get_end_time(), int(t.numpy()))
-
-    tensors = tf.py_function(_py, [path, semitones], [tf.float32] * 3)
-    for tensor in tensors:
-        tensor.set_shape([None, tk.WINDOWS_LENGTH])
-    return tuple(tensors)  # a list would be stacked into one tensor by from_tensor_slices
+def _song_dir(midi_path):
+    song_dir = Path(midi_path).parent
+    # alternate arrangements in versions/ share the song's beat and chord annotations
+    return song_dir.parent if song_dir.name == 'versions' else song_dir
 
 
-def build_dataset(midi_files, processor, batch_size, shuffle=False, seed=123,
-                  use_key_transposition=False, cache=True):
-    """Batches of ((melody, decoder_input), decoder_target)."""
-    if use_key_transposition:
-        pairs = [(path, t) for path in midi_files
-                 for t in tk.all_transpositions(pretty_midi.PrettyMIDI(path))]
+def load_beats(midi_path):
+    """(beat times in seconds, indices of the beats that start a bar) from the song's beat_midi.txt.
+
+    Its columns are time, a 2-beat flag and a downbeat flag; bars follow the last one.
+    """
+    beats = np.loadtxt(_song_dir(midi_path) / 'beat_midi.txt', ndmin=2)
+    return beats[:, 0], np.flatnonzero(beats[:, 2] == 1)
+
+
+def load_chords(midi_path):
+    """(start_sec, end_sec, label) rows of the song's chord_midi.txt."""
+    rows = (line.split('\t') for line in (_song_dir(midi_path) / 'chord_midi.txt').read_text().splitlines())
+    return [(float(start), float(end), label.strip()) for start, end, label in rows]
+
+
+def load_song(midi_path):
+    """MELODY, PIANO and BRIDGE (secondary melody) notes of a song.
+
+    Track names are matched case-insensitively: the versions/ files mix 'Piano' and 'PIANO'.
+    """
+    midi_file = pretty_midi.PrettyMIDI(str(midi_path))
+    notes = {'MELODY': [], 'PIANO': [], 'BRIDGE': []}
+    for instrument in midi_file.instruments:
+        if instrument.name.upper() in notes:
+            notes[instrument.name.upper()].extend(instrument.notes)
+    return notes['MELODY'], notes['PIANO'], notes['BRIDGE']
+
+
+def aligned_versions(song_paths, max_grid_error=0.05):
+    """Alternate arrangements (NNN/versions/*.mid) of these songs that fit the song's beat grid.
+
+    Use them for training only: they are the same songs, so in another split they would leak.
+    About a fifth of the versions follow a different timing (median onset ~0.3 sixteenths
+    off the grid) and are skipped, as are the ones without MELODY and PIANO tracks.
+    """
+    kept = []
+    for song in song_paths:
+        beat_times, _ = load_beats(song)
+        for version in sorted((Path(song).parent / 'versions').glob('*.mid')):
+            melody, piano, _ = load_song(version)
+            if not melody or not piano:
+                continue
+            steps = tk.to_steps([n.start for n in melody + piano], beat_times)
+            if np.median(np.abs(steps - np.round(steps))) < max_grid_error:
+                kept.append(version.as_posix())
+    return kept
+
+
+def prepare_songs(midi_paths):
+    """Parse and quantize every song once (tokenization.prepare_song), so epochs only cut windows."""
+    songs = []
+    for path in midi_paths:
+        melody, piano, bridge = load_song(path)
+        songs.append(tk.prepare_song(melody, piano, *load_beats(path), load_chords(path), bridge))
+    return songs
+
+
+def build_dataset(songs, batch_size, train=False, max_semitones=0, use_bridge=False, use_chords=True, seed=123):
+    """Batches of ((encoder input, decoder input), decoder target) from prepare_songs output.
+
+    train=False gives fixed windows, melody only and no transposition, cached, so the
+    metric is comparable between runs. train=True draws new examples every epoch: one
+    random key shift in [-max_semitones, max_semitones] per song, random windows and,
+    with use_bridge, a second copy of each song with the BRIDGE track as the encoder input.
+    use_chords=False drops the chord tokens from the encoder input.
+    """
+    rng = np.random.default_rng(seed)
+    sources = ['melody', 'bridge'] if train and use_bridge else ['melody']
+
+    def examples():
+        for i in (rng.permutation(len(songs)) if train else range(len(songs))):
+            semitones = int(rng.integers(-max_semitones, max_semitones + 1)) if train else 0
+            for source in sources:
+                mel, dec_in, dec_out = tk.prepared_to_examples(songs[i], source, semitones,
+                                                               rng if train else None, use_chords)
+                yield from zip(mel, dec_in, dec_out)
+
+    spec = tf.TensorSpec([tk.WINDOWS_LENGTH], tf.float32)
+    ds = tf.data.Dataset.from_generator(examples, output_signature=(spec, spec, spec))
+    if train:
+        ds = ds.shuffle(SHUFFLE_BUFFER, seed=seed, reshuffle_each_iteration=True)
     else:
-        pairs = [(path, 0) for path in midi_files]
-
-    paths, semitones = zip(*pairs)
-    ds = tf.data.Dataset.from_tensor_slices((list(paths), list(semitones)))
-
-    ds = ds.interleave(
-        lambda p, t: tf.data.Dataset.from_tensor_slices(_parse_to_examples(processor, p, t)),
-        cycle_length=tf.data.AUTOTUNE,
-        block_length=1,
-        num_parallel_calls=tf.data.AUTOTUNE,
-        deterministic=False
-    )
-
-    # Cache the parsed examples, then shuffle: caching after the shuffle would
-    # replay the same batches every epoch.
-    if cache:
         ds = ds.cache()
-    if shuffle:
-        ds = ds.shuffle(buffer_size=SHUFFLE_BUFFER, seed=seed, reshuffle_each_iteration=True)
-
     ds = ds.batch(batch_size, drop_remainder=True)
     ds = ds.map(lambda mel, dec_in, dec_out: ((mel, dec_in), dec_out),
                 num_parallel_calls=tf.data.AUTOTUNE).prefetch(tf.data.AUTOTUNE)
