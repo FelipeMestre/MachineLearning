@@ -23,8 +23,8 @@ Branch: `feat/transformer-compound` (from `main` at 12b2ef8). Delivery: `single-
 | T3 | S5 | inline | done | REMI build_dataset batches identical before/after (train and val, 2 epochs); compound batch shapes (8,128,7)/(8,384,7) |
 | T4 | S3, S4, S6 | inline | done | RED: 3 of 5 model tests failed (numpy/tensor mix); GREEN: 21 passed; padding masks verified; CPU smoke fit with mixed_float16 (2 epochs, 40 songs) and 8-bar generation OK |
 | T5 | S1, S2 | inline | done | compound_transformer.ipynb: all 13 code cells executed locally on 30 songs, 1 epoch (field accuracy, generation, WAV/MIDI written) |
-| T6 | S7 | inline (Colab) | pending | |
-| T7 | S8 | inline | pending | |
+| T6 | S7 | inline (Colab) | in progress | run compound_chords_8bars on a T4 High-RAM (A100 unavailable): 1519 steps/epoch, ~140 s/epoch (REMI ~250 s); epoch 2 val_loss 6.83, val pitch 0.618, val chord 0.315 |
+| T7 | S8 | inline | code done, export of the trained weights pending | 0f0627f: random-weight export matches Keras (encoder 1.4e-6, decoder 1.9e-6, heads 7 fields x 188 steps); onnxruntime-web 1316/1316 argmax, 17.6 ms per step at 120 steps (~2.1 s per 8 bars) |
 
 Routes: no Writer trigger applies (one model behavior, sequential units, each depending on the previous), so the parent writes inline.
 
@@ -37,3 +37,5 @@ Routes: no Writer trigger applies (one model behavior, sequential units, each de
 - L5: tokenization.bar_events now shared by bar_tokens (REMI) and compound.bar_steps; song_windows takes bars/min_bars/hop; dataset._windows_dataset shared by build_dataset and build_compound_dataset.
 - L6: Model: 4,498,237 parameters (REMI: ~4.19M). Chained heads: type <- state; beats, position <- +type; chord, pitch <- +position; duration, velocity <- +pitch. Split encoder/decoder/heads share weights with the training model (logits equal to 1e-5). Keras warns that EncoderLayer 'destroys the mask' because the kwarg is named mask; checked that padding content does not change valid positions in both the compound and the REMI encoder, so the warning is cosmetic.
 - L7: The local notebook run showed an untrained model stacking three chords on one sixteenth; the data never has that (quantize_chords merges them), so sampling now requires a later sixteenth for a chord change (RED on 6/6 seeds, GREEN on 8/8; suite 23 passed).
+- L8: heads.onnx failed to load (ONNX has no Erfc, used by Keras' exact gelu); the heads now use the same GELU written with erf, test-pinned, weights unchanged. Sizes: encoder 8.4 MB, decoder 12.4 MB, heads 2.1 MB.
+- L9: Next step: when training ends, read the test field accuracy and the sample, export the best checkpoint with export_compound_onnx.py to runs/compound_chords_8bars/web, and compare by ear with remi_bridge_windows_nochords.
