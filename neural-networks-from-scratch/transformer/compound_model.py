@@ -31,13 +31,18 @@ class StepEmbedding(tf.keras.layers.Layer):
         return x
 
 
+def gelu(x):
+    """Exact GELU written with erf: Keras' 'gelu' uses erfc, which ONNX has no operator for."""
+    return 0.5 * x * (1.0 + tf.math.erf(x * 0.7071067811865476))
+
+
 class ChainedHeads(tf.keras.layers.Layer):
     """Logits of every field from the decoder state and the given earlier fields."""
 
     def __init__(self, d_model, **kwargs):
         super().__init__(**kwargs)
         self.given = [tf.keras.layers.Embedding(cp.FIELD_SIZES[f], d_model) for f in (cp.TYPE, cp.POSITION, cp.PITCH)]
-        self.mix = [tf.keras.layers.Dense(d_model, activation='gelu') for _ in range(3)]
+        self.mix = [tf.keras.layers.Dense(d_model, activation=gelu) for _ in range(3)]
         # float32 logits keep the softmax/loss stable under a mixed_float16 policy
         self.out = [tf.keras.layers.Dense(size, dtype='float32') for size in cp.FIELD_SIZES]
 

@@ -107,6 +107,11 @@ def test_generation_follows_the_melody_bars_and_the_step_grammar():
     assert len(cp.steps_to_notes(steps)) == types.count(cp.NOTE_STEP)
 
 
+def test_heads_gelu_is_the_exact_keras_gelu_without_erfc():
+    x = tf.linspace(-6.0, 6.0, 101)
+    np.testing.assert_allclose(cm.gelu(x).numpy(), tf.keras.activations.gelu(x, approximate=False).numpy(), atol=1e-6)
+
+
 if __name__ == '__main__':
     for name, check in list(globals().items()):
         if name.startswith('test_'):
