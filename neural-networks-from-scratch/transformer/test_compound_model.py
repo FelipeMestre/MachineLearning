@@ -99,6 +99,7 @@ def test_generation_follows_the_melody_bars_and_the_step_grammar():
         bar = steps[start + 1:stop]
         assert bar[0, cp.TYPE] == cp.CHORD_STEP and bar[0, cp.POSITION] == 1
         assert (np.diff(bar[:, cp.POSITION]) >= 0).all()
+        assert (np.diff(bar[bar[:, cp.TYPE] == cp.CHORD_STEP, cp.POSITION]) > 0).all()  # one chord per sixteenth
         assert (bar[:, cp.POSITION] <= steps[start, cp.BEATS] * tk.STEPS_PER_BEAT).all()
         notes = bar[bar[:, cp.TYPE] == cp.NOTE_STEP]
         assert (notes[:, [cp.POSITION, cp.PITCH, cp.DURATION, cp.VELOCITY]] > 0).all()

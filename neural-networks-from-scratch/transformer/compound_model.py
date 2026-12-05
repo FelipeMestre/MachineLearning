@@ -145,14 +145,15 @@ def generate(encoder, decoder, heads, melody_rows, rng=None, top_k=20, temperatu
 
     Sampling keeps the step grammar: the piano gets exactly the melody's bars with their
     lengths, every bar opens with a chord on its first sixteenth, positions never go back
-    within a bar and stay inside it, and each step only fills the fields of its type.
+    within a bar and stay inside it, a chord change needs a later sixteenth than the last
+    chord (as in the data), and each step only fills the fields of its type.
     The encoder runs once; each step runs the decoder once and the small heads up to 4 times.
     """
     rng = rng or np.random.default_rng()
     melody = tf.constant(np.asarray(melody_rows, np.int32)[None])
     bar_beats = [int(r[cp.BEATS]) for r in melody_rows if r[cp.TYPE] == cp.BAR_STEP]
     enc_out = encoder(melody, training=False)
-    steps, bar, position = [cp.START_ROW], -1, 0
+    steps, bar, position, chord_at = [cp.START_ROW], -1, 0, -1
 
     def allowed(field, values):
         mask = np.zeros(cp.FIELD_SIZES[field], bool)
@@ -165,26 +166,33 @@ def generate(encoder, decoder, heads, melody_rows, rng=None, top_k=20, temperatu
         pick = lambda field, values: _sample(heads([hidden, tf.constant(given)])[cp.FIELDS[field]][0, 0].numpy(),
                                              allowed(field, values), rng, top_k, temperature)
         last_type = steps[-1][cp.TYPE]
+        bar_end = min(bar_beats[bar] * tk.STEPS_PER_BEAT, tk.MAX_POSITION) if bar >= 0 else 0
+        next_chord = max(position, chord_at + 1)  # earliest sixteenth for a chord change
         if last_type == cp.START:
             types = [cp.BAR_STEP]
         elif last_type == cp.BAR_STEP:
             types = [cp.CHORD_STEP]
         else:
-            types = [cp.CHORD_STEP, cp.NOTE_STEP, cp.BAR_STEP if bar + 1 < len(bar_beats) else cp.END]
+            types = [cp.NOTE_STEP, cp.BAR_STEP if bar + 1 < len(bar_beats) else cp.END]
+            if next_chord < bar_end:
+                types.append(cp.CHORD_STEP)
         step_type = pick(cp.TYPE, types)
         if step_type == cp.END:
             steps.append(cp.END_ROW)
             break
         if step_type == cp.BAR_STEP:
-            bar, position = bar + 1, 0
+            bar, position, chord_at = bar + 1, 0, -1
             steps.append(cp.step_row(cp.BAR_STEP, beats=bar_beats[bar]))
             continue
         given[..., cp.TYPE] = step_type
-        bar_end = min(bar_beats[bar] * tk.STEPS_PER_BEAT, tk.MAX_POSITION)
-        positions = [1] if last_type == cp.BAR_STEP else range(position + 1, bar_end + 1)
+        if last_type == cp.BAR_STEP:
+            positions = [1]
+        else:
+            positions = range((next_chord if step_type == cp.CHORD_STEP else position) + 1, bar_end + 1)
         given[..., cp.POSITION] = pick(cp.POSITION, positions)
         position = int(given[0, 0, cp.POSITION]) - 1
         if step_type == cp.CHORD_STEP:
+            chord_at = position
             steps.append(cp.step_row(cp.CHORD_STEP, position=position + 1,
                                  chord=pick(cp.CHORD, range(1, cp.FIELD_SIZES[cp.CHORD]))))
             continue
