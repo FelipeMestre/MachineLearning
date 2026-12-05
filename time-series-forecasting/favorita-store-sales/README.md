@@ -21,8 +21,8 @@ never used to select features or compare models:
 | LightGBM, lags ≥ 16 days | 0.390 | -27% |
 | LightGBM + XGBoost, two views (4 models) | 0.383 | -28.5% |
 | + cross-series and promotion-history features | 0.382 | -28.7% |
-| + recursive per-family models (9 models) | 0.3791 | -29.3% |
-| **+ sequence-to-sequence GRU (final, 10 models)** | **0.3783** | **-29.4%** |
+| + recursive per-family models (7 models) | 0.3791 | -29.3% |
+| **+ sequence-to-sequence GRU (final, 8 models)** | **0.3783** | **-29.4%** |
 
 Each row beats the one above it in all five windows. On a single holdout (2017-07-31 → 08-15) the other model
 families scored: SARIMA(0,1,1)(0,1,1)₇ 0.509 (150-series sample), ridge 0.512, GRU 0.446, WaveNet 0.436. On the
