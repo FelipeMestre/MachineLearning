@@ -22,7 +22,7 @@ Branch: `feat/transformer-compound` (from `main` at 12b2ef8). Delivery: `single-
 | T2 | S3, S4, S5 | inline | done | RED: test_compound import error; GREEN: 16 passed (5 new + 11 existing); REMI tokens identical before/after on 11,922 windows of 60 songs |
 | T3 | S5 | inline | done | REMI build_dataset batches identical before/after (train and val, 2 epochs); compound batch shapes (8,128,7)/(8,384,7) |
 | T4 | S3, S4, S6 | inline | done | RED: 3 of 5 model tests failed (numpy/tensor mix); GREEN: 21 passed; padding masks verified; CPU smoke fit with mixed_float16 (2 epochs, 40 songs) and 8-bar generation OK |
-| T5 | S1, S2 | inline | pending | |
+| T5 | S1, S2 | inline | done | compound_transformer.ipynb: all 13 code cells executed locally on 30 songs, 1 epoch (field accuracy, generation, WAV/MIDI written) |
 | T6 | S7 | inline (Colab) | pending | |
 | T7 | S8 | inline | pending | |
 
@@ -36,3 +36,4 @@ Routes: no Writer trigger applies (one model behavior, sequential units, each de
 - L4: 8-bar window lengths over all 909 songs: melody median 42 steps (p99.9 109), piano+chords median 121 (p99.9 326); the same piano bars take a median of 368 REMI tokens (3.0x). Chosen ENCODER_LENGTH 128, DECODER_LENGTH 384 (truncates 0.03% of windows).
 - L5: tokenization.bar_events now shared by bar_tokens (REMI) and compound.bar_steps; song_windows takes bars/min_bars/hop; dataset._windows_dataset shared by build_dataset and build_compound_dataset.
 - L6: Model: 4,498,237 parameters (REMI: ~4.19M). Chained heads: type <- state; beats, position <- +type; chord, pitch <- +position; duration, velocity <- +pitch. Split encoder/decoder/heads share weights with the training model (logits equal to 1e-5). Keras warns that EncoderLayer 'destroys the mask' because the kwarg is named mask; checked that padding content does not change valid positions in both the compound and the REMI encoder, so the warning is cosmetic.
+- L7: The local notebook run showed an untrained model stacking three chords on one sixteenth; the data never has that (quantize_chords merges them), so sampling now requires a later sixteenth for a chord change (RED on 6/6 seeds, GREEN on 8/8; suite 23 passed).
