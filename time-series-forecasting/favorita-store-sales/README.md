@@ -31,6 +31,9 @@ backtest, the sequence-to-sequence GRU alone scores 0.393, the best neural netwo
 Lower is better; the metric is RMSLE, the competition metric. Every number comes from forecasting days the model
 never saw, with models trained only on data available at the forecast origin.
 
+**Kaggle public leaderboard (submitted 2026-12-04):** the final model scores **0.37341** with the 2017-08-16
+promotions repaired, and 0.38434 with the promotions as Kaggle ships them (see point 4 below).
+
 ## What makes this project interesting
 
 **1. The data hides missing values as zeros, twice.**
@@ -72,7 +75,9 @@ being adopted: one model per product family run recursively one day at a time, a
 with different history lengths, specific holiday flags (Christmas, Mother's Day, football), a 21-day zero rule,
 and cross-series features (what the same family does in the rest of the chain). Reading their code also turned up
 something to check: the first test day (2017-08-16) has 1.9× the usual promotions in 47 of 54 stores, an isolated
-one-day spike unlike any promotion campaign in the training data.
+one-day spike unlike any promotion campaign in the training data. Replacing that day's promotions with the median of
+the same weekday one and two weeks around it improved the leaderboard score from 0.38434 to 0.37341, more than
+any modeling change in the project: reading the data mattered more than another model.
 
 **5. Debugging what the metrics said.**
 Two examples documented in the notebooks:
