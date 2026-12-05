@@ -93,6 +93,7 @@ Two examples documented in the notebooks:
 
 | Notebook | What it does |
 |---|---|
+| [project_summary](project_summary.ipynb) | **Start here.** The whole project in one notebook: the case, the data, features, seasonality, models and tests, mostly as charts |
 | [00_data_structure](00_data_structure.ipynb) | The business problem, the raw files and how they join, and how oil relates to sales by chain, region, store and family, read against Ecuador's 2014–2017 crisis |
 | [01_data_cleaning](01_data_cleaning.ipynb) | Calendar gaps, store closures and openings, recording gaps, oil imputation, holiday transfers per store |
 | [02_seasonality_analysis](02_seasonality_analysis.ipynb) | MSTL decomposition (weekly + yearly), paydays, holidays, per-family calendars, the oil trap, ADF and ACF/PACF |
