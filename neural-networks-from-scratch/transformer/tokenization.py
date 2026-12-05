@@ -122,6 +122,31 @@ def is_bar(token):
     return BAR_OFFSET <= int(token) < POSITION_OFFSET
 
 
+def velocity_bin(velocity):
+    return min(int(velocity) * VELOCITY_BINS // 128, VELOCITY_BINS - 1)
+
+
+def bar_events(q, starts, b, chords=None):
+    """(beats, events) of bar b; events are (position, kind, values) in playing order.
+
+    A chord (kind 0, values (root, quality)) opens the bar with the one sounding at its
+    start and comes back at every change, before the notes that share its position;
+    notes are kind 1, values (pitch, duration, velocity). q must be sorted by start.
+    """
+    lo, hi = int(starts[b]), int(starts[b + 1])
+    events = []
+    if chords is not None and len(chords):
+        first = max(int(np.searchsorted(chords[:, 0], lo, side='right')) - 1, 0)
+        last = int(np.searchsorted(chords[:, 0], hi))
+        for step, root, quality in chords[first:last]:
+            events.append((max(int(step), lo), 0, (int(root), int(quality))))
+    a, z = np.searchsorted(q[:, 0], [lo, hi])
+    for start, pitch, duration, velocity in q[a:z]:
+        events.append((int(start), 1, (int(pitch), int(duration), int(velocity))))
+    events.sort(key=lambda e: e[:2])
+    return (hi - lo) // STEPS_PER_BEAT, [(min(s - lo, MAX_POSITION - 1), kind, values) for s, kind, values in events]
+
+
 def bar_tokens(q, starts, first_bar, n_bars, chords=None, semitones=0):
     """Tokens of bars [first_bar, first_bar + n_bars), one BAR token per bar even if empty.
 
@@ -131,27 +156,19 @@ def bar_tokens(q, starts, first_bar, n_bars, chords=None, semitones=0):
     """
     tokens = []
     for b in range(first_bar, min(first_bar + n_bars, len(starts) - 1)):
-        lo, hi = starts[b], starts[b + 1]
-        tokens.append(bar_token((hi - lo) // STEPS_PER_BEAT))
-        events = []
-        if chords is not None and len(chords):
-            first = max(int(np.searchsorted(chords[:, 0], lo, side='right')) - 1, 0)
-            last = int(np.searchsorted(chords[:, 0], hi))
-            for step, root, quality in chords[first:last]:
-                events.append((max(int(step), lo), 0, [chord_token(root, quality, semitones)]))
-        a, z = np.searchsorted(q[:, 0], [lo, hi])
-        for start, pitch, duration, velocity in q[a:z]:
-            events.append((int(start), 1, [VELOCITY_OFFSET + min(int(velocity) * VELOCITY_BINS // 128,
-                                                                  VELOCITY_BINS - 1),
-                                            PITCH_OFFSET + int(pitch),
-                                            DURATION_OFFSET + int(duration) - 1]))
+        beats, events = bar_events(q, starts, b, chords)
+        tokens.append(bar_token(beats))
         position = None
-        for start, _, event in sorted(events, key=lambda e: e[:2]):
-            p = min(start - int(lo), MAX_POSITION - 1)
+        for p, kind, values in events:
             if p != position:
                 tokens.append(POSITION_OFFSET + p)
                 position = p
-            tokens += event
+            if kind == 0:
+                tokens.append(chord_token(*values, semitones))
+            else:
+                pitch, duration, velocity = values
+                tokens += [VELOCITY_OFFSET + velocity_bin(velocity), PITCH_OFFSET + pitch,
+                           DURATION_OFFSET + duration - 1]
     return tokens
 
 
@@ -175,13 +192,13 @@ def prepare_song(melody_notes, piano_notes, beat_times, downbeats, chords=(), br
     return song
 
 
-def song_windows(n_bars, rng=None):
-    """(first_bar, bars) of each segment: fixed SEGMENT_BARS every HOP_BARS, or with rng a
-    random first offset and a random length of MIN_SEGMENT_BARS..SEGMENT_BARS bars."""
+def song_windows(n_bars, rng=None, bars=SEGMENT_BARS, min_bars=MIN_SEGMENT_BARS, hop=HOP_BARS):
+    """(first_bar, bars) of each segment: fixed `bars` every `hop`, or with rng a random
+    first offset and a random length of min_bars..bars bars."""
     if rng is None:
-        return [(b, SEGMENT_BARS) for b in range(0, n_bars, HOP_BARS)]
-    return [(b, int(rng.integers(MIN_SEGMENT_BARS, SEGMENT_BARS + 1)))
-            for b in range(int(rng.integers(0, HOP_BARS)), n_bars, HOP_BARS)]
+        return [(b, bars) for b in range(0, n_bars, hop)]
+    return [(b, int(rng.integers(min_bars, bars + 1)))
+            for b in range(int(rng.integers(0, hop)), n_bars, hop)]
 
 
 def prepared_to_examples(song, source='melody', semitones=0, rng=None, use_chords=True):
