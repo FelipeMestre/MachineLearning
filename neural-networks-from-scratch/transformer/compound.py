@@ -41,7 +41,7 @@ def chord_value(root, quality, semitones=0):
     return tk.chord_token(root, quality, semitones) - tk.CHORD_OFFSET + 1
 
 
-def _row(step_type, **fields):
+def step_row(step_type, **fields):
     row = [0] * len(FIELDS)
     row[TYPE] = step_type
     for name, value in fields.items():
@@ -49,7 +49,7 @@ def _row(step_type, **fields):
     return row
 
 
-START_ROW, END_ROW = _row(START), _row(END)
+START_ROW, END_ROW = step_row(START), step_row(END)
 
 
 def bar_steps(q, starts, first_bar, n_bars, chords=None, semitones=0):
@@ -61,13 +61,13 @@ def bar_steps(q, starts, first_bar, n_bars, chords=None, semitones=0):
     rows = []
     for b in range(first_bar, min(first_bar + n_bars, len(starts) - 1)):
         beats, events = tk.bar_events(q, starts, b, chords)
-        rows.append(_row(BAR_STEP, beats=min(max(beats, 1), tk.MAX_BAR_BEATS)))
+        rows.append(step_row(BAR_STEP, beats=min(max(beats, 1), tk.MAX_BAR_BEATS)))
         for p, kind, values in events:
             if kind == 0:
-                rows.append(_row(CHORD_STEP, position=p + 1, chord=chord_value(*values, semitones)))
+                rows.append(step_row(CHORD_STEP, position=p + 1, chord=chord_value(*values, semitones)))
             else:
                 pitch, duration, velocity = values
-                rows.append(_row(NOTE_STEP, position=p + 1, pitch=pitch + 1, duration=duration,
+                rows.append(step_row(NOTE_STEP, position=p + 1, pitch=pitch + 1, duration=duration,
                                  velocity=tk.velocity_bin(velocity) + 1))
     return rows
 
