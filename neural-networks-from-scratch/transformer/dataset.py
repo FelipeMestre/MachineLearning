@@ -8,6 +8,7 @@ import numpy as np
 import pretty_midi
 import tensorflow as tf
 
+import compound as cp
 import tokenization as tk
 
 POP909_URL = 'https://github.com/music-x-lab/POP909-Dataset/archive/refs/heads/master.zip'
@@ -121,24 +122,46 @@ def build_dataset(songs, batch_size, train=False, max_semitones=0, use_bridge=Fa
     with use_bridge, a second copy of each song with the BRIDGE track as the encoder input.
     use_chords=False drops the chord tokens from the encoder input.
     """
-    rng = np.random.default_rng(seed)
+    spec = tf.TensorSpec([tk.WINDOWS_LENGTH], tf.float32)
+    return _windows_dataset(
+        songs, lambda song, source, semitones, rng: tk.prepared_to_examples(song, source, semitones, rng, use_chords),
+        (spec, spec, spec), lambda mel, dec_in, dec_out: ((mel, dec_in), dec_out),
+        batch_size, train, max_semitones, use_bridge, seed)
+
+
+def build_compound_dataset(songs, batch_size, train=False, max_semitones=0, use_bridge=False, seed=123):
+    """Like build_dataset, for compound.py steps.
+
+    Each element is ((encoder, decoder input, target), {field name: target column}). The
+    model takes the target as an input too: its output heads condition each field on the
+    true values of the fields predicted before it (see compound_model).
+    """
+    n = len(cp.FIELDS)
+    enc_spec = tf.TensorSpec([cp.ENCODER_LENGTH, n], tf.int32)
+    dec_spec = tf.TensorSpec([cp.DECODER_LENGTH, n], tf.int32)
+    return _windows_dataset(
+        songs, cp.prepared_to_examples, (enc_spec, dec_spec, dec_spec),
+        lambda enc, dec_in, target: ((enc, dec_in, target),
+                                     {name: target[..., i] for i, name in enumerate(cp.FIELDS)}),
+        batch_size, train, max_semitones, use_bridge, seed)
+
+
+def _windows_dataset(songs, to_examples, signature, to_model, batch_size, train, max_semitones, use_bridge, seed):
+    """Shared tf.data pipeline: to_examples(song, source, semitones, rng) gives aligned
+    window arrays; to_model maps a batch of them to the (inputs, targets) Keras expects."""
+    rng = np.random.default_rng(seed)  # created once: every epoch keeps drawing new keys and windows
     sources = ['melody', 'bridge'] if train and use_bridge else ['melody']
 
     def examples():
         for i in (rng.permutation(len(songs)) if train else range(len(songs))):
             semitones = int(rng.integers(-max_semitones, max_semitones + 1)) if train else 0
             for source in sources:
-                mel, dec_in, dec_out = tk.prepared_to_examples(songs[i], source, semitones,
-                                                               rng if train else None, use_chords)
-                yield from zip(mel, dec_in, dec_out)
+                yield from zip(*to_examples(songs[i], source, semitones, rng if train else None))
 
-    spec = tf.TensorSpec([tk.WINDOWS_LENGTH], tf.float32)
-    ds = tf.data.Dataset.from_generator(examples, output_signature=(spec, spec, spec))
+    ds = tf.data.Dataset.from_generator(examples, output_signature=signature)
     if train:
         ds = ds.shuffle(SHUFFLE_BUFFER, seed=seed, reshuffle_each_iteration=True)
     else:
         ds = ds.cache()
     ds = ds.batch(batch_size, drop_remainder=True)
-    ds = ds.map(lambda mel, dec_in, dec_out: ((mel, dec_in), dec_out),
-                num_parallel_calls=tf.data.AUTOTUNE).prefetch(tf.data.AUTOTUNE)
-    return ds
+    return ds.map(to_model, num_parallel_calls=tf.data.AUTOTUNE).prefetch(tf.data.AUTOTUNE)
