@@ -23,8 +23,8 @@ Branch: `feat/transformer-compound` (from `main` at 12b2ef8). Delivery: `single-
 | T3 | S5 | inline | done | REMI build_dataset batches identical before/after (train and val, 2 epochs); compound batch shapes (8,128,7)/(8,384,7) |
 | T4 | S3, S4, S6 | inline | done | RED: 3 of 5 model tests failed (numpy/tensor mix); GREEN: 21 passed; padding masks verified; CPU smoke fit with mixed_float16 (2 epochs, 40 songs) and 8-bar generation OK |
 | T5 | S1, S2 | inline | done | compound_transformer.ipynb: all 13 code cells executed locally on 30 songs, 1 epoch (field accuracy, generation, WAV/MIDI written) |
-| T6 | S7 | inline (Colab) | in progress | run compound_chords_8bars on a T4 High-RAM (A100 unavailable): 1519 steps/epoch, ~140 s/epoch (REMI ~250 s); epoch 2 val_loss 6.83, val pitch 0.618, val chord 0.315 |
-| T7 | S8 | inline | code done, export of the trained weights pending | 0f0627f: random-weight export matches Keras (encoder 1.4e-6, decoder 1.9e-6, heads 7 fields x 188 steps); onnxruntime-web 1316/1316 argmax, 17.6 ms per step at 120 steps (~2.1 s per 8 bars) |
+| T6 | S7 | inline (Colab) | done | 27 epochs in 63.3 min on a T4 (~138 s/epoch); best val_loss 5.6132 at epoch 22, early stopping at 27; test field accuracy type .949, beats .994, position .861, pitch .751, duration .587, velocity .658, chord .467, all .767; sample: 126 steps for 8 bars, chords in A-flat major |
+| T7 | S8 | inline | done | 0f0627f: random-weight export matches Keras (encoder 1.4e-6, decoder 1.9e-6, heads 7 fields x 188 steps); onnxruntime-web 1316/1316 argmax, 17.6 ms per step at 120 steps (~2.1 s per 8 bars) |
 
 Routes: no Writer trigger applies (one model behavior, sequential units, each depending on the previous), so the parent writes inline.
 
@@ -39,3 +39,5 @@ Routes: no Writer trigger applies (one model behavior, sequential units, each de
 - L7: The local notebook run showed an untrained model stacking three chords on one sixteenth; the data never has that (quantize_chords merges them), so sampling now requires a later sixteenth for a chord change (RED on 6/6 seeds, GREEN on 8/8; suite 23 passed).
 - L8: heads.onnx failed to load (ONNX has no Erfc, used by Keras' exact gelu); the heads now use the same GELU written with erf, test-pinned, weights unchanged. Sizes: encoder 8.4 MB, decoder 12.4 MB, heads 2.1 MB.
 - L9: Next step: when training ends, read the test field accuracy and the sample, export the best checkpoint with export_compound_onnx.py to runs/compound_chords_8bars/web, and compare by ear with remi_bridge_windows_nochords.
+- L10: Trained export: compound_22_5.6132.weights.h5 exported in Colab to runs/compound_chords_8bars/web (encoder, decoder, heads, vocab.json, reference.json); export_compound_onnx.py exits non-zero on any Keras mismatch, and it exited 0. The notebook's generation cell took 25.5 s for 126 steps in Keras eager mode on Colab; the browser measurement with ONNX was 17.6 ms per step.
+- L11: Pending, for the user: listen and compare with remi_bridge_windows_nochords; PR and merge of feat/transformer-compound are the user's decision.
